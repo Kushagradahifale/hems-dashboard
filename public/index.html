@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>POWERLAY // SCADA Console</title>
+  <title>POWERLAY // ESP32-S3 SOLAR MPPT & MICROGRID SCADA</title>
 
-  <!-- High-Precision Flagship Typography -->
+  <!-- Typography: Inter & JetBrains Mono for High-Precision SCADA Instrumentation -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Chart.js via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -23,69 +23,25 @@
 
   <style>
     /* ==========================================================================
-       GLOBAL CSS: DEEP CHARCOAL #050505 & SPACIOUS SCROLLABLE VIEWPORT
+       ST7789 LovyanGFX Firmware Accurate Color Palette & SCADA Global Theme
        ========================================================================== */
     :root {
-      /* Theme variables requested */
-      --bg-color: #050505;
-      --text-color: #ffffff;
-      --card-bg: rgba(20, 20, 20, 0.6);
-      --card-border: 1px solid rgba(255, 255, 255, 0.1);
-      --card-border-focus: 1px solid rgba(255, 255, 255, 0.25);
-      --header-bg: rgba(5, 5, 5, 0.88);
-      --header-border: 1px solid rgba(255, 255, 255, 0.1);
-      --grid-line: rgba(255, 255, 255, 0.04);
-      --sub-card-bg: rgba(14, 14, 16, 0.85);
-      --inner-box-bg: rgba(10, 10, 12, 0.8);
-      --item-bg: #09090b;
+      --bg-navy: #081224;
+      --card-bg: rgba(10, 20, 42, 0.85);
+      --card-outline: #23416e;
+      --vivid-blue: #007fff;
+      --solar-amber: #ffb800;
+      --mppt-cyan: #00cdff;
+      --status-green: #00e66e;
+      --alert-red: #d72d2d;
+      --text-muted: #9bb4cd;
+      --text-white: #ffffff;
+      --dark-navy-inner: rgba(6, 12, 26, 0.75);
+      --track-bg: #0d1a33;
+      --border-subtle: rgba(35, 65, 110, 0.6);
 
-      --bg-black: #050505;
-
-      /* Directional Energy Bus Colors (CRITICAL: EXACTLY IDENTICAL IN BOTH THEMES) */
-      --gold: #ffc400;
-      --gold-dim: rgba(255, 196, 0, 0.15);
-      --gold-glow: rgba(255, 196, 0, 0.6);
-
-      --cyan: #00e5ff;
-      --cyan-dim: rgba(0, 229, 255, 0.15);
-      --cyan-glow: rgba(0, 229, 255, 0.6);
-
-      --emerald: #10b981;
-      --emerald-dim: rgba(16, 185, 129, 0.15);
-      --emerald-glow: rgba(16, 185, 129, 0.6);
-
-      --rose: #ef4444;
-      --rose-dim: rgba(239, 68, 68, 0.18);
-
-      --white: #ffffff;
-      --silver: #e2e8f0;
-      --text-muted: #94a3b8;
-      --text-dim: #475569;
-
-      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-    }
-
-    /* Light Theme Definitions (Safe theme toggle keeping energy colors untouched) */
-    [data-theme="light"],
-    body[data-theme="light"] {
-      --bg-color: #f4f6f9;
-      --text-color: #1a1a1a;
-      --card-bg: rgba(255, 255, 255, 0.8);
-      --card-border: 1px solid rgba(0, 0, 0, 0.08);
-      --card-border-focus: 1px solid rgba(0, 0, 0, 0.2);
-      --header-bg: rgba(255, 255, 255, 0.92);
-      --header-border: 1px solid rgba(0, 0, 0, 0.08);
-      --grid-line: rgba(0, 0, 0, 0.04);
-      --sub-card-bg: rgba(255, 255, 255, 0.9);
-      --inner-box-bg: rgba(243, 244, 246, 0.9);
-      --item-bg: #f8fafc;
-
-      --white: #1a1a1a;
-      --silver: #334155;
-      --text-muted: #64748b;
-      --text-dim: #94a3b8;
-      /* CRITICAL: --cyan, --gold, and --emerald highlights remain unchanged! */
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Roboto Mono', monospace;
     }
 
     * {
@@ -94,3239 +50,1798 @@
       padding: 0;
     }
 
-    html {
-      overflow-x: hidden;
-    }
-
-    /* TASK 1: UNLOCKED VIEWPORT & SPACIOUS SCROLLABLE LAYOUT */
     body {
-      background-color: var(--bg-color);
+      background-color: var(--bg-navy);
       background-image: 
-        linear-gradient(var(--grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-      background-size: 40px 40px;
-      color: var(--text-color);
-      font-family: var(--font-main);
-      font-size: 1.05rem;
+        radial-gradient(circle at 15% 10%, rgba(0, 127, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(0, 205, 255, 0.05) 0%, transparent 40%),
+        linear-gradient(rgba(35, 65, 110, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(35, 65, 110, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text-white);
+      font-family: var(--font-ui);
       min-height: 100vh;
-      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
       overflow-x: hidden;
-      margin: 0;
-      padding: 0;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
+      padding: 16px 20px 24px 20px;
     }
-
-    /* Ambient Background Visual Physics */
-    body::before {
-      content: '';
-      position: fixed;
-      top: -40%;
-      left: -40%;
-      width: 180%;
-      height: 180%;
-      z-index: -1;
-      pointer-events: none;
-      background: radial-gradient(circle at 25% 25%, rgba(0, 229, 255, 0.035) 0%, transparent 45%),
-                  radial-gradient(circle at 75% 75%, rgba(255, 196, 0, 0.025) 0%, transparent 45%),
-                  radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.02) 0%, transparent 50%);
-      animation: ambientAuraSweep 20s infinite alternate ease-in-out;
-      will-change: transform, opacity;
-    }
-
-    @keyframes ambientAuraSweep {
-      0% {
-        transform: translate(0, 0) scale(1);
-        opacity: 0.65;
-      }
-      50% {
-        transform: translate(4%, 3%) scale(1.06);
-        opacity: 0.95;
-      }
-      100% {
-        transform: translate(-3%, 2%) scale(1.03);
-        opacity: 0.7;
-      }
-    }
-
-    /* Scrollbars */
-    ::-webkit-scrollbar { width: 10px; }
-    ::-webkit-scrollbar-track { background: var(--bg-color); }
-    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.25); border-radius: 5px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, 0.45); }
 
     /* ==========================================================================
-       STICKY HEADER
+       TOP SCADA HEADER BAR
        ========================================================================== */
     .scada-header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      height: 72px;
-      padding: 0 2.5rem;
-      background: var(--header-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: var(--header-border);
+      background: var(--card-bg);
+      border: 1px solid var(--card-outline);
+      border-top: 2px solid var(--vivid-blue);
+      border-radius: 8px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 14px 22px;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: background 0.25s ease, border-color 0.25s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
-    /* Minimal Sun/Moon Theme Toggle Button */
-    .theme-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text-color);
-      cursor: pointer;
-      font-size: 1.15rem;
-      transition: all 0.2s ease;
-      user-select: none;
-      padding: 0;
-      line-height: 1;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .theme-toggle-btn::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 0%;
-      height: 2px;
-      background: linear-gradient(90deg, var(--gold), var(--cyan));
-      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 0 8px var(--gold);
-    }
-
-    .theme-toggle-btn:hover::after {
-      width: 100%;
-    }
-
-    .theme-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.35);
-      transform: scale(1.05);
-    }
-
-    .theme-toggle-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* Light Theme Visual Styling Overrides */
-    [data-theme="light"] .theme-toggle-btn {
-      background: rgba(0, 0, 0, 0.06);
-      border: 1px solid rgba(0, 0, 0, 0.16);
-      color: #1a1a1a;
-    }
-
-    [data-theme="light"] .theme-toggle-btn:hover {
-      background: rgba(0, 0, 0, 0.12);
-      border-color: rgba(0, 0, 0, 0.3);
-    }
-
-    [data-theme="light"] body::before,
-    body[data-theme="light"]::before {
-      background: radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.025) 0%, transparent 45%),
-                  radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.02) 0%, transparent 45%),
-                  radial-gradient(circle at 50% 30%, rgba(244, 246, 249, 0.9) 0%, transparent 60%);
-      animation: ambientAuraSweepLight 20s infinite alternate ease-in-out;
-    }
-
-    @keyframes ambientAuraSweepLight {
-      0% {
-        transform: translate(0, 0) scale(1);
-        opacity: 0.5;
-      }
-      50% {
-        transform: translate(3%, 3%) scale(1.04);
-        opacity: 0.85;
-      }
-      100% {
-        transform: translate(-2%, 2%) scale(1.02);
-        opacity: 0.6;
-      }
-    }
-
-    [data-theme="light"] .scada-card {
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-    }
-
-    [data-theme="light"] .flat-glass-card {
-      background: var(--card-bg);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-    }
-
-    [data-theme="light"] .card-arbitrage {
-      background: rgba(16, 185, 129, 0.08) !important;
-      border: 1px solid rgba(16, 185, 129, 0.4) !important;
-      animation: greenGlowPulseLight 3s infinite alternate ease-in-out !important;
-    }
-
-    @keyframes greenGlowPulseLight {
-      0% {
-        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.12);
-        border-color: rgba(16, 185, 129, 0.35);
-      }
-      50% {
-        box-shadow: 0 4px 24px rgba(16, 185, 129, 0.28);
-        border-color: rgba(16, 185, 129, 0.65);
-      }
-      100% {
-        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.12);
-        border-color: rgba(16, 185, 129, 0.35);
-      }
-    }
-
-    [data-theme="light"] .flat-glass-card:hover {
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08), 0 0 16px rgba(0, 229, 255, 0.1) !important;
-      border-color: rgba(0, 0, 0, 0.18) !important;
-    }
-
-    [data-theme="light"] .thermal-badge {
-      background: rgba(239, 68, 68, 0.12) !important;
-      border: 1px solid rgba(220, 38, 38, 0.4) !important;
-      color: #dc2626 !important;
-      text-shadow: 0 0 8px rgba(220, 38, 38, 0.25) !important;
-      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1) !important;
-    }
-
-    [data-theme="light"] .stat-box {
-      background: var(--inner-box-bg);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] .sub-card {
-      background: var(--sub-card-bg);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
-    }
-
-    [data-theme="light"] .cell-large-card {
-      background: var(--sub-card-bg);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] .load-switch-card {
-      background: var(--sub-card-bg);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] .supervisor-item {
-      background: var(--item-bg);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] .theory-footer-section {
-      background: var(--card-bg);
-      border: var(--card-border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-    }
-
-    [data-theme="light"] .theory-box {
-      background: var(--sub-card-bg);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] .theory-box:hover {
-      background: #ffffff;
-      border-color: rgba(0, 0, 0, 0.15);
-    }
-
-    [data-theme="light"] .theory-box-desc {
-      color: #475569;
-    }
-
-    [data-theme="light"] .section-header,
-    [data-theme="light"] .overview-header-with-badges,
-    [data-theme="light"] .theory-section-header {
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] .duty-slider-track,
-    [data-theme="light"] .soc-track-flat,
-    [data-theme="light"] .cell-level-bar-track {
-      background: rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] .oversized-toggle {
-      background: rgba(0, 0, 0, 0.1);
-      border-color: rgba(0, 0, 0, 0.15);
-    }
-
-    [data-theme="light"] .status-badge {
-      background: rgba(0, 0, 0, 0.05);
-      border: 1px solid rgba(0, 0, 0, 0.1);
-    }
-
-    [data-theme="light"] .brand-mark {
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(0, 229, 255, 0.35));
-      border: 1px solid rgba(0, 229, 255, 0.4);
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
-    }
-
-    [data-theme="light"] .brand-mark svg {
-      fill: #0891b2;
-    }
-
-    .header-brand {
+    .header-left {
       display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(0, 229, 255, 0.4));
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 16px rgba(0, 229, 255, 0.3);
-    }
-
-    .brand-mark svg {
-      width: 22px;
-      height: 22px;
-      fill: var(--white);
+      flex-direction: column;
+      gap: 4px;
     }
 
     .brand-title {
-      font-size: 1.35rem;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: 0.8px;
-      color: var(--white);
-      text-transform: uppercase;
-      line-height: 1.15;
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .brand-subtitle {
-      font-size: 0.82rem;
+    .brand-title .logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--solar-amber);
+      box-shadow: 0 0 10px var(--solar-amber);
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
       color: var(--text-muted);
-      font-family: var(--font-mono);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+      font-family: var(--font-ui);
     }
 
-    /* Status Badges & Interactive Diagnostic Tabs */
-    .status-badge {
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scada-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 4px;
       font-family: var(--font-mono);
-      letter-spacing: 0.4px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      position: relative;
-      overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, text-shadow 0.3s ease, border-color 0.3s ease;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: var(--dark-navy-inner);
+      border: 1px solid var(--card-outline);
+      text-transform: uppercase;
+      transition: all 0.25s ease;
+      white-space: nowrap;
     }
 
-    .status-badge::after,
-    .section-tag::after,
-    .stage-pill::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 0%;
-      height: 2px;
-      background: linear-gradient(90deg, var(--cyan), var(--gold), var(--emerald));
-      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 0 8px var(--cyan);
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
     }
 
-    .status-badge:hover::after,
-    .section-tag:hover::after,
-    .stage-pill:hover::after {
-      width: 100%;
+    .badge-green {
+      color: var(--status-green);
+      border-color: rgba(0, 230, 110, 0.4);
+      background: rgba(0, 230, 110, 0.1);
     }
-
-    .status-badge:hover,
-    .section-tag:hover,
-    .stage-pill:hover {
-      box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
-      text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
-      transform: translateY(-1.5px);
-    }
-
-    .badge-online {
-      background: var(--emerald-dim);
-      border-color: rgba(16, 185, 129, 0.35);
-      color: var(--emerald);
+    .badge-green .badge-dot {
+      background: var(--status-green);
+      box-shadow: 0 0 8px var(--status-green);
     }
 
     .badge-cyan {
-      background: var(--cyan-dim);
-      border-color: rgba(0, 229, 255, 0.35);
-      color: var(--cyan);
+      color: var(--mppt-cyan);
+      border-color: rgba(0, 205, 255, 0.45);
+      background: rgba(0, 205, 255, 0.1);
+    }
+    .badge-cyan .badge-dot {
+      background: var(--mppt-cyan);
+      box-shadow: 0 0 8px var(--mppt-cyan);
     }
 
-    .badge-gold {
-      background: var(--gold-dim);
-      border-color: rgba(255, 196, 0, 0.35);
-      color: var(--gold);
+    .badge-amber {
+      color: var(--solar-amber);
+      border-color: rgba(255, 184, 0, 0.45);
+      background: rgba(255, 184, 0, 0.1);
+    }
+    .badge-amber .badge-dot {
+      background: var(--solar-amber);
+      box-shadow: 0 0 8px var(--solar-amber);
     }
 
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-      animation: pulseDot 2s infinite;
+    .badge-red {
+      color: var(--alert-red);
+      border-color: rgba(215, 45, 45, 0.5);
+      background: rgba(215, 45, 45, 0.15);
+      animation: pulseAlert 1.5s infinite;
+    }
+    .badge-red .badge-dot {
+      background: var(--alert-red);
+      box-shadow: 0 0 8px var(--alert-red);
     }
 
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
+    .badge-blue {
+      color: var(--vivid-blue);
+      border-color: rgba(0, 127, 255, 0.4);
+      background: rgba(0, 127, 255, 0.1);
     }
 
-    .section-tag {
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--gold);
-      background: var(--gold-dim);
-      padding: 5px 12px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 196, 0, 0.35);
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
-
-    /* ==========================================================================
-       MAIN PAGE CONTAINER (SPACIOUS SCROLLABLE WRAPPER)
-       ========================================================================== */
-    .page-container {
-      max-width: 1720px;
-      margin: 0 auto;
-      padding: 2.5rem 2.5rem 4rem 2.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 2.5rem;
-      box-sizing: border-box;
-    }
-
-    .scada-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: var(--card-border);
-      border-radius: 16px;
-      padding: 2rem;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
-      position: relative;
-    }
-
-    /* Section Headers */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 1.2rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .section-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .section-icon {
-      font-size: 1.5rem;
-    }
-
-    .section-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--white);
-    }
-
-    .section-subtitle {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      margin-top: 2px;
+    @keyframes pulseAlert {
+      0%, 100% { opacity: 1; border-color: rgba(215, 45, 45, 0.6); }
+      50% { opacity: 0.65; border-color: rgba(215, 45, 45, 0.2); }
     }
 
     /* ==========================================================================
-       TASK 2: SINGLE-ROW HORIZONTAL HARDWARE TOPOLOGY PIPELINE BOARD
+       3-COLUMN SCADA GRID
        ========================================================================== */
-    .topology-card {
-      padding: 1.8rem 2rem;
-      overflow: hidden;
-    }
-
-    .cascade-stage-wrap {
-      position: relative;
-      width: 100%;
-      min-width: 0;
-      height: auto;
-      min-height: 350px;
-      background: radial-gradient(ellipse at 15% 45%, rgba(255, 196, 0, 0.05) 0%, transparent 45%),
-                  radial-gradient(ellipse at 85% 45%, rgba(0, 229, 255, 0.05) 0%, transparent 45%),
-                  #070709;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      overflow: visible;
-      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.85);
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: nowrap;
-      padding: 2.2rem 1.8rem;
-      box-sizing: border-box;
-    }
-
-    #topologySvg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* 60fps Internal Light Pulse Animation Keyframes */
-    @keyframes pulseRunForward {
-      0% { stroke-dashoffset: 240; }
-      100% { stroke-dashoffset: 0; }
-    }
-
-    /* Thick Directional Bus Tracks */
-    .thick-bus-gold-track {
-      stroke: rgba(255, 196, 0, 0.16);
-      stroke-width: 18;
-      stroke-linecap: square;
-      stroke-linejoin: miter;
-      fill: none;
-    }
-
-    .thick-bus-cyan-track {
-      stroke: rgba(0, 229, 255, 0.16);
-      stroke-width: 18;
-      stroke-linecap: square;
-      stroke-linejoin: miter;
-      fill: none;
-    }
-
-    .thick-bus-green-track {
-      stroke: rgba(16, 185, 129, 0.16);
-      stroke-width: 18;
-      stroke-linecap: square;
-      stroke-linejoin: miter;
-      fill: none;
-    }
-
-    /* Sharp Border Rails for 2D Thick Bus */
-    .bus-rail-gold { stroke: rgba(255, 196, 0, 0.45); stroke-width: 1.5; fill: none; }
-    .bus-rail-cyan { stroke: rgba(0, 229, 255, 0.45); stroke-width: 1.5; fill: none; }
-    .bus-rail-green { stroke: rgba(16, 185, 129, 0.45); stroke-width: 1.5; fill: none; }
-
-    /* Intense Internal Light Pulses */
-    .pulse-gold-stream {
-      fill: none;
-      stroke: #ffc400;
-      stroke-width: 10;
-      stroke-linecap: round;
-      stroke-linejoin: miter;
-      stroke-dasharray: 28 200;
-      filter: drop-shadow(0 0 10px #ffc400) drop-shadow(0 0 20px rgba(255, 196, 0, 0.8));
-      animation: pulseRunForward 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-
-    .pulse-cyan-stream {
-      fill: none;
-      stroke: #00e5ff;
-      stroke-width: 10;
-      stroke-linecap: round;
-      stroke-linejoin: miter;
-      stroke-dasharray: 28 200;
-      filter: drop-shadow(0 0 10px #00e5ff) drop-shadow(0 0 20px rgba(0, 229, 255, 0.8));
-      animation: pulseRunForward 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-
-    .pulse-green-stream {
-      fill: none;
-      stroke: #10b981;
-      stroke-width: 10;
-      stroke-linecap: round;
-      stroke-linejoin: miter;
-      stroke-dasharray: 28 200;
-      filter: drop-shadow(0 0 10px #10b981) drop-shadow(0 0 20px rgba(16, 185, 129, 0.8));
-      animation: pulseRunForward 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-
-    .pulse-white-core {
-      fill: none;
-      stroke: #ffffff;
-      stroke-width: 3;
-      stroke-linecap: round;
-      stroke-linejoin: miter;
-      stroke-dasharray: 14 214;
-      animation: pulseRunForward 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-
-    /* Horizontal Pipeline Nodes (Zero absolute positioning, generous vertical clearance) */
-    .tier-node-anchor {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+    .scada-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
       gap: 16px;
-      flex: 1 1 0;
-      min-width: 0;
-      padding: 0 4px;
-      box-sizing: border-box;
-    }
-
-    .anchor-solar { max-width: 205px; }
-    .anchor-buck { max-width: 230px; }
-    .anchor-esp32 { max-width: 155px; }
-    .anchor-relay { max-width: 185px; }
-    .anchor-battery { max-width: 195px; }
-
-    .node-hardware-slot {
-      min-height: 148px;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      z-index: 10;
-      margin: 4px 0;
-    }
-
-    /* 3D Hardware Cards Float Animation & Wave Offsets */
-    @keyframes hardwareFloat {
-      0%, 100% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(-4px);
-      }
-    }
-
-    .anchor-solar .node-hardware-slot {
-      animation: hardwareFloat 4s ease-in-out infinite;
-      animation-delay: 0s;
-    }
-    .anchor-buck .node-hardware-slot {
-      animation: hardwareFloat 4s ease-in-out infinite;
-      animation-delay: 0.8s;
-    }
-    .anchor-esp32 .node-hardware-slot {
-      animation: hardwareFloat 4s ease-in-out infinite;
-      animation-delay: 1.6s;
-    }
-    .anchor-relay .node-hardware-slot {
-      animation: hardwareFloat 4s ease-in-out infinite;
-      animation-delay: 2.4s;
-    }
-    .anchor-battery .node-hardware-slot {
-      animation: hardwareFloat 4s ease-in-out infinite;
-      animation-delay: 3.2s;
-    }
-
-    .stage-pill {
-      position: relative;
-      z-index: 5;
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      padding: 3px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-muted);
-      white-space: nowrap;
-      margin-bottom: 4px;
-    }
-
-    .stage-pill.gold { color: var(--gold); border-color: rgba(255, 196, 0, 0.35); background: var(--gold-dim); }
-    .stage-pill.cyan { color: var(--cyan); border-color: rgba(0, 229, 255, 0.35); background: var(--cyan-dim); }
-    .stage-pill.green { color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); background: var(--emerald-dim); }
-
-    /* ==========================================================================
-       TRACK SEGMENT CONTAINERS & CENTERED LABELS (INTER-COMPONENT GAPS)
-       ========================================================================== */
-    .track-segment-container {
-      position: absolute;
-      top: 43.5%;
-      height: 28px;
-      transform: translateY(-50%);
-      z-index: 3;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-
-    /* Bounded strictly to the physical negative space between 3D component cards */
-    .track-seg-solar-buck {
-      left: 15.3%;
-      width: 8.5%;
-    }
-
-    .track-seg-buck-esp {
-      left: 38.7%;
-      width: 9.2%;
-    }
-
-    .track-seg-esp-relay {
-      left: 56.0%;
-      width: 9.1%;
-    }
-
-    .track-seg-relay-batt {
-      left: 76.6%;
-      width: 8.6%;
-    }
-
-    /* Track Micro-Labels (Centered at left: 50%; transform: translateX(-50%); within track container) */
-    .track-pill-label {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 3;
-      pointer-events: none;
-      font-family: var(--font-mono);
-      font-size: clamp(0.55rem, 0.65vw, 0.62rem);
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      padding: 2.5px 7px;
-      border-radius: 4px;
-      background: rgba(7, 7, 9, 0.95);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      max-width: 100%;
-      box-sizing: border-box;
-      text-align: center;
-    }
-
-    .track-pill-gold {
-      color: var(--gold);
-      border-color: rgba(255, 196, 0, 0.4);
-      text-shadow: 0 0 10px rgba(255, 196, 0, 0.6);
-    }
-
-    .track-pill-cyan {
-      color: var(--cyan);
-      border-color: rgba(0, 229, 255, 0.4);
-      text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
-    }
-
-    .track-pill-green {
-      color: var(--emerald);
-      border-color: rgba(16, 185, 129, 0.4);
-      text-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
-    }
-
-    /* 3D Component Cards Layering: z-index 10 and solid backgrounds so wires pass behind cleanly */
-    .hardware-card,
-    .pv-panel-3d-wrap,
-    .pv-panel-3d,
-    .buck-metal-box,
-    .esp32-chip-box,
-    .relay-3d-box,
-    .battery-pack-translucent {
-      position: relative;
-      z-index: 10;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.4s ease;
-    }
-
-    /* Stage Hover Focus per Card with Accent Glow */
-    .anchor-solar:hover .pv-panel-3d,
-    .pv-panel-3d:hover {
-      transform: perspective(900px) rotateX(16deg) rotateY(-12deg) rotateZ(1deg) scale(1.015);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.9), 0 0 28px rgba(255, 196, 0, 0.45);
-      border-color: rgba(255, 196, 0, 0.65);
-    }
-
-    .anchor-buck:hover .buck-metal-box,
-    .buck-metal-box:hover {
-      transform: scale(1.015);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8), 0 0 28px rgba(0, 229, 255, 0.45);
-      border-color: rgba(0, 229, 255, 0.65);
-    }
-
-    .anchor-esp32:hover .esp32-chip-box,
-    .esp32-chip-box:hover {
-      transform: scale(1.015);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.95), 0 0 32px rgba(0, 229, 255, 0.55);
-      border-color: rgba(0, 229, 255, 0.65);
-    }
-
-    .anchor-relay:hover .relay-3d-box,
-    .relay-3d-box:hover {
-      transform: scale(1.015);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8), 0 0 28px rgba(255, 196, 0, 0.45);
-      border-color: rgba(255, 196, 0, 0.65);
-    }
-
-    .anchor-battery:hover .battery-pack-translucent,
-    .battery-pack-translucent:hover {
-      transform: scale(1.015);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8), 0 0 28px rgba(16, 185, 129, 0.55);
-      border-color: rgba(16, 185, 129, 0.75);
-    }
-
-    /* 1. Solar PV Panel in 3D Space */
-    .pv-panel-3d-wrap {
-      perspective: 900px;
-      width: 180px;
-      height: 125px;
-    }
-
-    .pv-panel-3d {
-      width: 100%;
-      height: 100%;
-      transform: perspective(900px) rotateX(16deg) rotateY(-12deg) rotateZ(1deg);
-      background: linear-gradient(135deg, #020617, #0f172a, #081026);
-      border: 4px solid #475569;
-      border-radius: 8px;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.9), inset 0 0 12px rgba(255, 255, 255, 0.1);
-      position: relative;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      gap: 3px;
-      padding: 6px;
-    }
-
-    .pv-cell-wafer {
-      background: radial-gradient(circle at 40% 40%, #1e293b 0%, #030712 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 2px;
-      position: relative;
-    }
-
-    .pv-cell-wafer::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 50%;
-      width: 1px;
-      height: 100%;
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .pv-glass-reflection {
-      position: absolute;
-      top: -30%;
-      left: -40%;
-      width: 180%;
-      height: 180%;
-      background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.02) 40%, transparent 60%);
-      pointer-events: none;
-      transform: rotate(-15deg);
-    }
-
-    .pv-top-label {
-      position: absolute;
-      bottom: 8px;
-      right: 8px;
-      font-size: 0.68rem;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.85);
-      background: rgba(0,0,0,0.65);
-      padding: 2px 8px;
-      border-radius: 4px;
-      border: 1px solid rgba(255,255,255,0.1);
-    }
-
-    /* 2. CV/CC Buck Converter Metal Box */
-    .buck-metal-box {
-      width: 215px;
-      background: linear-gradient(145deg, #181920, #0c0d10);
-      border: 1px solid #3f3f46;
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-      padding: 10px 12px;
-      position: relative;
-    }
-
-    .buck-metal-box::before, .buck-metal-box::after {
-      content: '';
-      position: absolute;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #71717a;
-      box-shadow: inset 0 1px 2px #000;
-    }
-    .buck-metal-box::before { top: 8px; left: 8px; }
-    .buck-metal-box::after { top: 8px; right: 8px; }
-
-    .buck-box-header {
-      font-size: 0.82rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--silver);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 4px;
-    }
-
-    .buck-embedded-sliders {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .buck-slider-group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .buck-slider-label {
-      font-size: 0.68rem;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .buck-slider-track {
-      width: 100%;
-      height: 8px;
-      background: #09090b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 5px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .buck-fill-cv {
-      height: 100%;
-      background: linear-gradient(90deg, #0284c7, var(--cyan));
-      box-shadow: 0 0 10px var(--cyan-glow);
-      transition: width 0.4s ease;
-    }
-
-    .buck-fill-cc {
-      height: 100%;
-      background: linear-gradient(90deg, #d97706, var(--gold));
-      box-shadow: 0 0 10px var(--gold-glow);
-      transition: width 0.4s ease;
-    }
-
-    /* 3. ESP32-S3 Microchip */
-    .esp32-chip-box {
-      width: 116px;
-      height: 116px;
-      background: #121316;
-      border: 2px solid #27272a;
-      border-radius: 10px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.95), inset 0 0 10px rgba(0,0,0,0.8);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-    }
-
-    .esp32-pin1-dot {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #71717a;
-    }
-
-    .esp32-rx-led {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-      animation: pulseDot 1s infinite;
-    }
-
-    .esp32-metal-shield {
-      width: 80px;
-      height: 70px;
-      background: linear-gradient(135deg, #27272a 0%, #3f3f46 50%, #18181b 100%);
-      border: 1px solid #52525b;
-      border-radius: 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
-    }
-
-    .esp32-shield-brand {
-      font-size: 0.62rem;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      color: #e4e4e7;
-    }
-
-    .esp32-shield-model {
-      font-size: 0.52rem;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      color: var(--cyan);
-    }
-
-    .esp32-shield-spec {
-      font-size: 0.44rem;
-      color: #a1a1aa;
-    }
-
-    .chip-vias-left, .chip-vias-right {
-      position: absolute;
-      top: 8px;
-      bottom: 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .chip-vias-left { left: -5px; }
-    .chip-vias-right { right: -5px; }
-
-    .gold-via {
-      width: 5px;
-      height: 4px;
-      background: #eab308;
-      border-radius: 1px;
-    }
-
-    /* 4. 3D Mechanical Relay Contactor Block */
-    .relay-3d-box {
-      width: 165px;
-      background: linear-gradient(145deg, #1e1b18, #0e0d0c);
-      border: 1px solid #78350f;
-      border-radius: 10px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(245, 158, 11, 0.2);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .relay-3d-title {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #fbbf24;
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(245, 158, 11, 0.2);
-      padding-bottom: 4px;
-    }
-
-    .relay-inspection-window {
-      height: 38px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 6px;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .relay-contacts-svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* 5. Solid Opaque Dark Glass 3S Li-Ion Pack (No wire show-through) */
-    .battery-pack-translucent {
-      width: 175px;
-      background: #061a12;
-      background: linear-gradient(145deg, #09261b, #04140e);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      border-radius: 10px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75), inset 0 0 16px rgba(16, 185, 129, 0.15);
-      padding: 10px 12px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      position: relative;
-      z-index: 10;
-    }
-
-    .battery-pack-title {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--emerald);
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
-      padding-bottom: 4px;
-    }
-
-    .battery-cylinders-row {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 0;
-    }
-
-    .li-cylinder {
-      width: 24px;
-      height: 48px;
-      background: linear-gradient(90deg, #064e3b 0%, #10b981 50%, #047857 100%);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 4px;
-      position: relative;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.4);
-    }
-
-    .li-cylinder::before {
-      content: '';
-      position: absolute;
-      top: -3px;
-      left: 6px;
-      width: 12px;
-      height: 3px;
-      background: #d1d5db;
-      border-radius: 2px 2px 0 0;
-    }
-
-    .battery-busbar-welded {
-      width: 100%;
-      height: 2px;
-      background: #e2e8f0;
-      box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
-      margin: 2px 0;
-    }
-
-    /* COMPACT TYPOGRAPHY & READOUTS (DIRECTLY ABOVE OR BELOW 3D COMPONENTS) */
-    .compact-type-block,
-    .adjacent-type-col {
-      position: relative;
-      z-index: 5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 4px;
-      width: 100%;
-      margin-top: 6px;
-    }
-
-    .adj-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      font-family: var(--font-mono);
-      white-space: nowrap;
-    }
-
-    .adj-val-massive {
-      font-size: clamp(1.35rem, 1.5vw, 1.85rem);
-      font-weight: 900;
-      line-height: 1.1;
-      font-family: var(--font-main);
-      letter-spacing: -0.5px;
-      white-space: nowrap;
-    }
-
-    #svgBuckDuties {
-      font-size: clamp(0.95rem, 1.05vw, 1.22rem) !important;
-      font-family: var(--font-mono);
-      font-weight: 800;
-      color: #00e5ff !important;
-      letter-spacing: -0.2px;
-      text-shadow: 0 0 14px rgba(0, 229, 255, 0.7);
-    }
-
-    .adj-sub {
-      font-size: 0.88rem;
-      font-family: var(--font-mono);
-      font-weight: 600;
-      color: var(--silver);
-    }
-
-    .compact-sub-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      color: var(--silver);
-      margin-top: 2px;
-      white-space: nowrap;
-    }
-
-    .sub-dim {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 500;
-      margin-right: 2px;
-    }
-
-    .gold-theme .adj-val-massive { color: var(--gold); text-shadow: 0 0 16px var(--gold-glow); }
-    .gold-theme .adj-label { color: #fde047; text-shadow: 0 0 8px rgba(255, 196, 0, 0.5); }
-
-    .cyan-theme .adj-val-massive { color: var(--cyan); text-shadow: 0 0 16px var(--cyan-glow); }
-    .cyan-theme .adj-label { color: #38bdf8; text-shadow: 0 0 8px rgba(0, 229, 255, 0.5); }
-
-    .emerald-theme .adj-val-massive { color: var(--emerald); text-shadow: 0 0 16px var(--emerald-glow); }
-    .emerald-theme .adj-label { color: #6ee7b7; text-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
-
-    /* ==========================================================================
-       TASK 3: EXECUTIVE OVERVIEW (RESTORED SPACIOUS CARDS & LARGE METRICS)
-       ========================================================================== */
-    .overview-sub-panel {
-      background: var(--card-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: var(--card-border);
-      border-radius: 16px;
-      padding: 2.2rem;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
-    }
-
-    .overview-header-with-badges {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 1.2rem;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .overview-cards-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 1.25rem;
-    }
-
-    @media (max-width: 1400px) {
-      .overview-cards-row { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 900px) {
-      .overview-cards-row { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 640px) {
-      .overview-cards-row { grid-template-columns: 1fr; }
-    }
-
-    @keyframes greenGlowPulse {
-      0% {
-        box-shadow: 0 0 16px rgba(16, 185, 129, 0.15), inset 0 0 12px rgba(16, 185, 129, 0.04);
-        border-color: rgba(16, 185, 129, 0.35);
-      }
-      50% {
-        box-shadow: 0 0 32px rgba(16, 185, 129, 0.42), 0 0 12px rgba(16, 185, 129, 0.25), inset 0 0 18px rgba(16, 185, 129, 0.1);
-        border-color: rgba(16, 185, 129, 0.65);
-      }
-      100% {
-        box-shadow: 0 0 16px rgba(16, 185, 129, 0.15), inset 0 0 12px rgba(16, 185, 129, 0.04);
-        border-color: rgba(16, 185, 129, 0.35);
-      }
-    }
-
-    .card-arbitrage {
-      background: rgba(6, 26, 18, 0.7);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.12), inset 0 0 16px rgba(16, 185, 129, 0.05);
-      position: relative;
-      animation: greenGlowPulse 3s infinite alternate ease-in-out;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.4s ease;
-    }
-
-    .card-arbitrage:hover {
-      transform: translateY(-2px) scale(1.015);
-      border-color: rgba(16, 185, 129, 0.75);
-      box-shadow: 0 0 36px rgba(16, 185, 129, 0.45), 0 14px 32px rgba(0, 0, 0, 0.7);
-    }
-
-    .card-arbitrage::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, var(--emerald), transparent);
-      border-radius: 14px 14px 0 0;
-    }
-
-    .thermal-badge {
-      display: inline-block;
-      background: rgba(255, 82, 82, 0.08);
-      border: 1px solid rgba(255, 82, 82, 0.4);
-      border-radius: 6px;
-      padding: 4px 12px;
-      margin-top: 10px;
-      color: #ff5252;
-      font-weight: 800;
-      font-size: 1rem;
-      font-family: var(--font-mono);
-      text-shadow: 0 0 8px rgba(255, 82, 82, 0.5);
-      white-space: nowrap;
-      box-shadow: 0 0 14px rgba(255, 82, 82, 0.2);
-      letter-spacing: 0.4px;
-      transition: all 0.25s ease;
-    }
-
-    .flat-glass-card {
-      background: rgba(14, 14, 14, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 14px;
-      padding: 1.6rem 1.4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.4s ease;
-    }
-
-    .flat-glass-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
-      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 2;
-    }
-
-    .flat-glass-card:hover::before {
-      width: 100%;
-    }
-
-    .flat-glass-card:hover {
-      transform: translateY(-2px) scale(1.015);
-      border-color: rgba(255, 255, 255, 0.24);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 20px rgba(0, 229, 255, 0.15);
-    }
-
-    /* Reactive UI Value Pulse */
-    @keyframes valuePulse {
-      from {
-        opacity: 0.65;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-
-    .value-pulse {
-      animation: valuePulse 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .flat-card-label {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .flat-card-number {
-      font-size: 3.2rem;
-      font-weight: 800;
-      font-family: var(--font-main);
-      line-height: 1;
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      margin: 4px 0;
-    }
-
-    .flat-card-number.cyan { color: var(--cyan); text-shadow: 0 0 24px rgba(0, 229, 255, 0.3); }
-    .flat-card-number.emerald { color: var(--emerald); text-shadow: 0 0 24px rgba(16, 185, 129, 0.3); }
-    .flat-card-number.gold { color: var(--gold); text-shadow: 0 0 24px rgba(255, 196, 0, 0.3); }
-
-    .flat-card-unit {
-      font-size: 1.3rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .flat-card-footer {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    .soc-track-flat {
-      width: 100%;
-      height: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 100px;
-      overflow: hidden;
-      margin: 6px 0;
-    }
-
-    .soc-fill-flat {
-      height: 100%;
-      border-radius: 100px;
-      background: linear-gradient(90deg, #00b4d8, var(--cyan));
-      box-shadow: 0 0 14px var(--cyan-glow);
-      transition: width 0.6s ease;
-    }
-
-    /* ==========================================================================
-       SECTIONS 3-6: DETAILED SUBSYSTEMS (RESTORED NATIVE SCROLL FLOW)
-       ========================================================================== */
-    .split-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-    }
-
-    @media (max-width: 1080px) {
-      .split-grid { grid-template-columns: 1fr; }
-    }
-
-    .stats-card-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-    }
-
-    .stat-box {
-      background: rgba(10, 10, 12, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 1.2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-    }
-
-    .stat-box::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 2;
-    }
-
-    .stat-box:hover::before {
-      width: 100%;
-    }
-
-    .stat-box:hover {
-      transform: translateY(-2px) scale(1.015);
-      border-color: rgba(255, 255, 255, 0.18);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 196, 0, 0.15);
-    }
-
-    .stat-box-label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-    }
-
-    .stat-box-value {
-      font-size: 2.2rem;
-      font-weight: 800;
-      font-family: var(--font-main);
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-    }
-
-    .stat-box-value.gold { color: var(--gold); }
-    .stat-box-value.cyan { color: var(--cyan); }
-    .stat-box-value.emerald { color: var(--emerald); }
-
-    .stat-box-unit {
-      font-size: 1.1rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .sub-card {
-      background: rgba(14, 14, 16, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 1.2rem 1.4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 1rem;
-    }
-
-    /* Duty Sliders */
-    .duty-slider-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .duty-slider-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      font-family: var(--font-mono);
-      color: var(--silver);
-    }
-
-    .duty-slider-track {
-      width: 100%;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 100px;
-      overflow: hidden;
-    }
-
-    .duty-slider-fill-cv {
-      height: 100%;
-      border-radius: 100px;
-      background: linear-gradient(90deg, #0284c7, var(--cyan));
-      box-shadow: 0 0 12px var(--cyan-glow);
-    }
-
-    .duty-slider-fill-cc {
-      height: 100%;
-      border-radius: 100px;
-      background: linear-gradient(90deg, #d97706, var(--gold));
-      box-shadow: 0 0 12px var(--gold-glow);
-    }
-
-    /* Battery Cell Cards */
-    .cells-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-
-    @media (max-width: 900px) {
-      .cells-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .cell-large-card {
-      background: rgba(12, 12, 14, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 1.2rem 1.4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-    }
-
-    .cell-large-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--emerald), transparent);
-      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 2;
-    }
-
-    .cell-large-card:hover::before {
-      width: 100%;
-    }
-
-    .cell-large-card:hover {
-      transform: translateY(-2px) scale(1.015);
-      border-color: rgba(16, 185, 129, 0.5);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(16, 185, 129, 0.2);
-    }
-
-    .cell-large-card.active { border-color: rgba(0, 229, 255, 0.35); }
-    .cell-large-card.dimmed { opacity: 0.45; }
-
-    .cell-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .cell-number-tag {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    .cell-status-pill {
-      font-size: 0.75rem;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 4px;
-      background: var(--cyan-dim);
-      color: var(--cyan);
-    }
-
-    .cell-voltage-display {
-      font-size: 2.2rem;
-      font-weight: 800;
-      font-family: var(--font-main);
-      color: var(--white);
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-    }
-
-    .cell-level-bar-track {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 100px;
-      overflow: hidden;
-    }
-
-    .cell-level-bar-fill {
-      height: 100%;
-      border-radius: 100px;
-      background: linear-gradient(90deg, #0284c7, var(--cyan));
-      box-shadow: 0 0 10px var(--cyan-glow);
-    }
-
-    /* AC Load Matrix */
-    .pzem-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-    }
-
-    .load-switch-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .load-switch-card {
-      background: rgba(14, 14, 16, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 1.2rem 1.6rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .load-switch-card.energized {
-      border-color: rgba(0, 229, 255, 0.4);
-      background: rgba(0, 229, 255, 0.04);
-    }
-
-    .load-switch-desc {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      margin-top: 2px;
-    }
-
-    .oversized-toggle {
-      width: 60px;
-      height: 32px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 100px;
-      position: relative;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .oversized-thumb {
-      width: 24px;
-      height: 24px;
-      background: var(--text-muted);
-      border-radius: 50%;
-      position: absolute;
-      top: 3px;
-      left: 4px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .load-switch-card.energized .oversized-toggle {
-      background: rgba(0, 229, 255, 0.25);
-      border-color: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan-glow);
-    }
-
-    .load-switch-card.energized .oversized-thumb {
-      transform: translateX(28px);
-      background: var(--cyan);
-      box-shadow: 0 0 10px var(--cyan);
-    }
-
-    /* Analytics Chart & Supervisor */
-    .chart-container-wrap {
-      width: 100%;
-      height: 290px;
-      position: relative;
-    }
-    .chart-container-wrap canvas {
-      width: 100% !important;
-      height: 100% !important;
-    }
-
-    .fault-alert-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1.2rem 1.6rem;
-      border-radius: 12px;
-      background: var(--emerald-dim);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: var(--emerald);
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .fault-alert-banner.tripped {
-      background: var(--rose-dim);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: var(--rose);
-    }
-
-    .supervisor-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .supervisor-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      background: #09090b;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      font-size: 0.9rem;
-    }
-
-    .supervisor-item-name {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--silver);
-    }
-
-    .supervisor-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-    }
-
-    .supervisor-item-status {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      color: var(--emerald);
-    }
-
-    /* ==========================================================================
-       TASK 3: RESTORED SPACIOUS THEORY OF OPERATIONS FOOTER (PADDING 20px, 0.95rem)
-       ========================================================================== */
-    .theory-footer-section {
-      background: rgba(14, 14, 18, 0.75);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
-    }
-
-    .theory-section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-    }
-
-    .theory-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      flex: 1;
     }
 
     @media (max-width: 1200px) {
-      .theory-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 640px) {
-      .theory-grid { grid-template-columns: 1fr; }
+      .scada-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .theory-box {
-      background: rgba(20, 20, 26, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 16px 20px;
+    .scada-col {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      gap: 16px;
     }
 
-    .theory-box:hover {
-      background: rgba(28, 28, 36, 0.9);
-      border-color: rgba(255, 255, 255, 0.18);
-      transform: translateY(-2px);
+    /* ==========================================================================
+       SCADA CARDS & GLASSMORPHISM
+       ========================================================================== */
+    .scada-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-outline);
+      border-top: 2px solid var(--vivid-blue);
+      border-radius: 8px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 16px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
     }
 
-    .theory-box-cyan {
-      border-left: 4px solid var(--cyan) !important;
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
     }
 
-    .theory-box-gold {
-      border-left: 4px solid var(--gold) !important;
-    }
-
-    .theory-box-green {
-      border-left: 4px solid var(--emerald) !important;
-    }
-
-    .theory-box-red {
-      border-left: 4px solid #ef4444 !important;
-    }
-
-    .theory-box-title {
-      font-size: 1.05rem;
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      color: var(--text-white);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .theory-box-cyan .theory-box-title { color: var(--cyan); }
-    .theory-box-gold .theory-box-title { color: var(--gold); }
-    .theory-box-green .theory-box-title { color: var(--emerald); }
-    .theory-box-red .theory-box-title { color: #f87171; }
-
-    .theory-box-desc {
+    .card-title-icon {
       font-size: 0.95rem;
-      line-height: 1.5;
-      color: #9bb4cd;
-      font-family: var(--font-main);
     }
 
-    .scada-page-footer {
-      text-align: center;
-      font-size: 0.85rem;
+    .card-tag {
       font-family: var(--font-mono);
-      color: var(--text-dim);
-      padding: 10px 0 20px 0;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      background: var(--dark-navy-inner);
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--card-outline);
+    }
+
+    /* ==========================================================================
+       INSTRUMENTATION METRIC TILES
+       ========================================================================== */
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      gap: 10px;
+    }
+
+    .metric-tile {
+      background: var(--dark-navy-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s ease;
+    }
+
+    .metric-tile:hover {
+      border-color: var(--vivid-blue);
+    }
+
+    .metric-label {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .metric-val-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-white);
+      letter-spacing: -0.5px;
+    }
+
+    .metric-unit {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Color variations for metric tiles */
+    .val-amber { color: var(--solar-amber) !important; text-shadow: 0 0 12px rgba(255, 184, 0, 0.3); }
+    .val-cyan { color: var(--mppt-cyan) !important; text-shadow: 0 0 12px rgba(0, 205, 255, 0.3); }
+    .val-green { color: var(--status-green) !important; text-shadow: 0 0 12px rgba(0, 230, 110, 0.3); }
+    .val-red { color: var(--alert-red) !important; text-shadow: 0 0 12px rgba(215, 45, 45, 0.3); }
+    .val-blue { color: var(--vivid-blue) !important; }
+
+    /* ==========================================================================
+       PROGRESS BARS (CV/CC DUTY & BATTERY)
+       ========================================================================== */
+    .progress-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      background: var(--track-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      height: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .fill-cyan {
+      background: linear-gradient(90deg, #007fff, var(--mppt-cyan));
+      box-shadow: 0 0 10px rgba(0, 205, 255, 0.5);
+    }
+
+    .fill-amber {
+      background: linear-gradient(90deg, #d97706, var(--solar-amber));
+      box-shadow: 0 0 10px rgba(255, 184, 0, 0.5);
+    }
+
+    .fill-green {
+      background: linear-gradient(90deg, #059669, var(--status-green));
+      box-shadow: 0 0 10px rgba(0, 230, 110, 0.5);
+    }
+
+    /* ==========================================================================
+       PROTECTION SUPERVISOR & STATUS PILLS
+       ========================================================================== */
+    .supervisor-box {
+      background: var(--dark-navy-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fault-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(0, 230, 110, 0.08);
+      border: 1px solid rgba(0, 230, 110, 0.3);
+      color: var(--status-green);
+    }
+
+    .fault-indicator.active-fault {
+      background: rgba(215, 45, 45, 0.15);
+      border-color: rgba(215, 45, 45, 0.5);
+      color: var(--alert-red);
+      animation: pulseAlert 1.2s infinite;
+    }
+
+    .status-pills-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .status-pill {
+      background: var(--dark-navy-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 6px 8px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .status-pill-title {
+      color: var(--text-muted);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+    }
+
+    .status-pill-val {
+      font-weight: 700;
+      color: var(--status-green);
+    }
+
+    /* ==========================================================================
+       CENTER COLUMN: ANIMATED HARDWARE TOPOLOGY SVG
+       ========================================================================== */
+    .topology-container {
+      background: var(--dark-navy-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+
+    .topology-svg {
+      width: 100%;
+      height: auto;
+      min-height: 185px;
+      display: block;
+    }
+
+    /* SVG Flow Dash Animation */
+    .flow-line-active {
+      stroke-dasharray: 8 6;
+      animation: svgFlowAnimation 1.2s linear infinite;
+    }
+
+    .flow-line-stopped {
+      stroke-dasharray: 4 4;
+      animation: none !important;
+      opacity: 0.35;
+    }
+
+    @keyframes svgFlowAnimation {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* ==========================================================================
+       BATTERY MONITOR & 1S-4S CELL TAPS
+       ========================================================================== */
+    .cell-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .cell-tile {
+      background: var(--dark-navy-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cell-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .cell-val {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--mppt-cyan);
+    }
+
+    .cell-bar-wrap {
+      background: var(--track-bg);
+      border: 1px solid var(--border-subtle);
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .cell-bar-fill {
+      height: 100%;
+      background: var(--mppt-cyan);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    .cell-meta {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       PRIORITY LOAD SHEDDING (STACKED BLOCKS)
+       ========================================================================== */
+    .shedding-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shed-block {
+      background: rgba(14, 25, 48, 0.6);
+      border: 1px solid var(--card-outline);
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .shed-block-active {
+      background: rgba(0, 127, 255, 0.16);
+      border-color: var(--vivid-blue);
+      box-shadow: 0 0 16px rgba(0, 127, 255, 0.35);
+    }
+
+    .shed-block-off {
+      background: rgba(12, 18, 32, 0.5);
+      border-color: rgba(35, 65, 110, 0.4);
+      opacity: 0.6;
+    }
+
+    .shed-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shed-title {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shed-desc {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .shed-state-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid;
+    }
+
+    .state-engaged {
+      color: var(--vivid-blue);
+      border-color: rgba(0, 127, 255, 0.5);
+      background: rgba(0, 127, 255, 0.15);
+      box-shadow: 0 0 10px rgba(0, 127, 255, 0.3);
+    }
+
+    .state-shed {
+      color: var(--text-muted);
+      border-color: var(--card-outline);
+      background: var(--dark-navy-inner);
+    }
+
+    /* ==========================================================================
+       CHART CONTAINER
+       ========================================================================== */
+    .chart-box {
+      background: var(--dark-navy-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px;
+      height: 160px;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       FOOTER STATUS BAR
+       ========================================================================== */
+    .scada-footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-top: 1px solid var(--card-outline);
+      flex-wrap: wrap;
+      gap: 8px;
     }
   </style>
 </head>
 <body>
 
   <!-- ========================================================================
-       STICKY HEADER
+       TOP SCADA HEADER BAR
        ======================================================================== -->
   <header class="scada-header">
-    <div class="header-brand">
-      <div class="brand-mark">
-        <svg viewBox="0 0 24 24">
-          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-        </svg>
+    <div class="header-left">
+      <div class="brand-title">
+        <span class="logo-dot"></span>
+        POWERLAY // ESP32-S3 SOLAR MPPT & MICROGRID SCADA v1.0
       </div>
-      <div>
-        <div class="brand-title">POWERLAY // SCADA Console</div>
-        <div class="brand-subtitle">ESP32-S3 Microgrid Digital Twin · Tiered Hardware Topology</div>
+      <div class="brand-sub">
+        ST7789 LovyanGFX Hardware Twin • 10W Shridhar Energy PV • 3S Li-ion • PZEM-004T Inverter Bus
       </div>
     </div>
 
-    <!-- Quick Status Badge & Minimal Sun/Moon Theme Toggle -->
-    <div style="display: flex; gap: 12px; align-items: center;">
-      <span class="section-tag" id="topoStateTag">CHARGING ACTIVE</span>
-      <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">
-        <span id="themeToggleIcon">☀️</span>
-      </button>
+    <div class="header-badges">
+      <!-- 1. WebSocket Status -->
+      <div id="badgeWs" class="scada-badge badge-green">
+        <span class="badge-dot"></span>
+        <span id="badgeWsText">WS: ONLINE</span>
+      </div>
+
+      <!-- 2. I2C Sensor Health -->
+      <div id="badgeI2cIn" class="scada-badge badge-green">
+        <span class="badge-dot"></span>
+        <span id="badgeI2cInText">IN [0x40: OK]</span>
+      </div>
+      <div id="badgeI2cOut" class="scada-badge badge-green">
+        <span class="badge-dot"></span>
+        <span id="badgeI2cOutText">OUT [0x41: OK]</span>
+      </div>
+
+      <!-- 3. GPIO 21 Battery Relay -->
+      <div id="badgeRelay" class="scada-badge badge-green">
+        <span class="badge-dot"></span>
+        <span id="badgeRelayText">BATT: ON (LOW)</span>
+      </div>
+
+      <!-- 4. Active Controller State Badge -->
+      <div id="badgeState" class="scada-badge badge-green">
+        <span class="badge-dot"></span>
+        <span id="badgeStateText">TRACKING</span>
+      </div>
     </div>
   </header>
 
   <!-- ========================================================================
-       MAIN SCROLLABLE PAGE CONTAINER
+       MAIN 3-COLUMN SCADA GRID
        ======================================================================== -->
-  <main class="page-container">
+  <main class="scada-grid">
 
     <!-- ======================================================================
-         HARDWARE TOPOLOGY PIPELINE SECTION (SINGLE-ROW HORIZONTAL PIPELINE)
+         LEFT COLUMN: DC Input, CV/CC Control & Faults
          ====================================================================== -->
-    <section class="scada-card topology-card" id="topologyCard">
-      <div class="section-header">
-        <div class="section-title-wrap">
-          <div class="section-icon">⚡</div>
-          <div>
-            <h2 class="section-title">Hardware Topology &amp; Power Routing</h2>
-            <p class="section-subtitle">Single-Row Horizontal Pipeline · Directional Glowing Energy Buses with Real-Time Pulses</p>
+    <div class="scada-col">
+
+      <!-- Card 1: Solar Input (INA219 0x40) -->
+      <section class="scada-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-icon" style="color: var(--solar-amber);">☀️</span>
+            Solar Input (INA219 0x40)
+          </div>
+          <div id="solarFloorBadge" class="card-tag" style="color: var(--solar-amber); border-color: rgba(255, 184, 0, 0.4);">
+            >11.0V Floor OK
           </div>
         </div>
-        <span class="section-tag">HORIZONTAL PIPELINE DC BUS</span>
-      </div>
 
-      <!-- The Horizontal Pipeline Stage Canvas -->
-      <div class="cascade-stage-wrap" id="cascadeStageWrap">
-        <!-- Master SVG: Straight Glowing Energy Buses, Animated Light Pulses -->
-        <svg id="topologySvg" viewBox="0 0 1440 340" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <filter id="busGlowGold" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="6" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-            <filter id="busGlowCyan" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="6" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-            <filter id="busGlowGreen" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="6" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
-
-          <!-- ================= 1. GOLD/AMBER BUS: Solar PV ➔ Buck Stage ================= -->
-          <path d="M 130 148 L 450 148" class="thick-bus-gold-track"/>
-          <path d="M 130 139 L 450 139" class="bus-rail-gold"/>
-          <path d="M 130 157 L 450 157" class="bus-rail-gold"/>
-          <path d="M 130 148 L 450 148" class="pulse-gold-stream" id="flowSolarBuck"/>
-          <path d="M 130 148 L 450 148" class="pulse-white-core"/>
-
-          <!-- ================= 2. CYAN BUS: Buck Stage ➔ ESP32-S3 ================= -->
-          <path d="M 450 148 L 748 148" class="thick-bus-cyan-track"/>
-          <path d="M 450 139 L 748 139" class="bus-rail-cyan"/>
-          <path d="M 450 157 L 748 157" class="bus-rail-cyan"/>
-          <path d="M 450 148 L 748 148" class="pulse-cyan-stream" id="flowBuckMppt"/>
-          <path d="M 450 148 L 748 148" class="pulse-white-core"/>
-
-          <!-- ================= 3. CYAN BUS: ESP32-S3 ➔ GPIO 21 Relay ================= -->
-          <path d="M 748 148 L 1020 148" class="thick-bus-cyan-track"/>
-          <path d="M 748 139 L 1020 139" class="bus-rail-cyan"/>
-          <path d="M 748 157 L 1020 157" class="bus-rail-cyan"/>
-          <path d="M 748 148 L 1020 148" class="pulse-cyan-stream" id="flowMpptRelay"/>
-          <path d="M 748 148 L 1020 148" class="pulse-white-core"/>
-
-          <!-- ================= 4. BRIGHT GREEN BUS: GPIO 21 Relay ➔ 3S Battery Pack ================= -->
-          <path d="M 1020 148 L 1315 148" class="thick-bus-green-track"/>
-          <path d="M 1020 139 L 1315 139" class="bus-rail-green"/>
-          <path d="M 1020 157 L 1315 157" class="bus-rail-green"/>
-          <path d="M 1020 148 L 1315 148" class="pulse-green-stream" id="flowRelayBatt"/>
-          <path d="M 1020 148 L 1315 148" class="pulse-white-core"/>
-        </svg>
-
-        <!-- Glowing Track Containers (Strictly occupying negative space between 3D cards) -->
-        <div class="track-segment-container track-seg-solar-buck">
-          <div class="track-pill-label track-pill-gold">ENERGY FLOW</div>
-        </div>
-        <div class="track-segment-container track-seg-buck-esp">
-          <div class="track-pill-label track-pill-cyan">POWER ROUTING</div>
-        </div>
-        <div class="track-segment-container track-seg-esp-relay">
-          <div class="track-pill-label track-pill-cyan">DC BUS 12.6V</div>
-        </div>
-        <div class="track-segment-container track-seg-relay-batt">
-          <div class="track-pill-label track-pill-green">BATT CHARGE</div>
-        </div>
-
-        <!-- ================= 1. SOLAR PV PANEL ================= -->
-        <div class="tier-node-anchor anchor-solar">
-          <span class="stage-pill gold">STAGE 01 · PV ARRAY</span>
-          <div class="node-hardware-slot">
-            <div class="pv-panel-3d-wrap hardware-card">
-              <div class="pv-panel-3d">
-                <div class="pv-cell-wafer"></div>
-                <div class="pv-cell-wafer"></div>
-                <div class="pv-cell-wafer"></div>
-                <div class="pv-cell-wafer"></div>
-                <div class="pv-cell-wafer"></div>
-                <div class="pv-cell-wafer"></div>
-                <div class="pv-glass-reflection"></div>
-                <div class="pv-top-label">10W MONO-SI PV</div>
-              </div>
+        <div class="metric-row">
+          <div class="metric-tile">
+            <div class="metric-label">Solar Volts</div>
+            <div class="metric-val-wrap">
+              <span id="valSolarV" class="metric-value val-amber">17.60</span>
+              <span class="metric-unit">V</span>
             </div>
           </div>
-
-          <div class="compact-type-block gold-theme">
-            <span class="adj-label">SOLAR VOLTAGE</span>
-            <div class="adj-val-massive" id="svgSolarV">17.60 V</div>
-            <div class="compact-sub-row">
-              <div><span class="sub-dim">I:</span> <span class="adj-sub" id="svgSolarA">0.48 A</span></div>
-              <div><span class="sub-dim">P:</span> <span class="adj-sub" id="svgSolarW" style="color: var(--gold); font-weight: 700;">8.45 W</span></div>
+          <div class="metric-tile">
+            <div class="metric-label">Solar Current</div>
+            <div class="metric-val-wrap">
+              <span id="valSolarA" class="metric-value val-amber">0.48</span>
+              <span class="metric-unit">A</span>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Solar Power</div>
+            <div class="metric-val-wrap">
+              <span id="valSolarW" class="metric-value val-amber">8.45</span>
+              <span class="metric-unit">W</span>
             </div>
           </div>
         </div>
 
-        <!-- ================= 2. CV/CC BUCK STAGE ================= -->
-        <div class="tier-node-anchor anchor-buck">
-          <span class="stage-pill cyan">STAGE 02 · STEP-DOWN</span>
-          <div class="node-hardware-slot">
-            <div class="buck-metal-box hardware-card">
-              <div class="buck-box-header">
-                <span>CV/CC BUCK STAGE</span>
-                <span style="color: var(--cyan); font-size: 0.68rem;">GPIO 16/17</span>
-              </div>
+        <div style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); display: flex; justify-content: space-between; padding: 4px 6px; background: var(--dark-navy-inner); border-radius: 4px; border: 1px solid var(--border-subtle);">
+          <span>Panel Voc: 21.6V | Vmp: 17.5V</span>
+          <span id="solarRecoveryText" style="color: var(--status-green);">Recovery: > 13.0V Ready</span>
+        </div>
+      </section>
 
-              <!-- Live Embedded Progress Sliders for CV & CC Duty -->
-              <div class="buck-embedded-sliders">
-                <div class="buck-slider-group">
-                  <div class="buck-slider-label">
-                    <span>CV DUTY (PWM 16)</span>
-                    <span id="topoCvDutyReadout" style="color: var(--cyan); font-weight: 700;">410 / 1023 (40.1%)</span>
-                  </div>
-                  <div class="buck-slider-track">
-                    <div class="buck-fill-cv" id="topoCvDutyBar" style="width: 40.1%;"></div>
-                  </div>
-                </div>
-
-                <div class="buck-slider-group">
-                  <div class="buck-slider-label">
-                    <span>CC DUTY (PWM 17)</span>
-                    <span id="topoCcDutyReadout" style="color: var(--gold); font-weight: 700;">315 / 1023 (30.8%)</span>
-                  </div>
-                  <div class="buck-slider-track">
-                    <div class="buck-fill-cc" id="topoCcDutyBar" style="width: 30.8%;"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); margin-top: 6px;">
-                <span>SYNC 20kHz</span>
-                <span id="svgBuckEff" style="color: var(--cyan); font-weight: 700;">92.3% EFF</span>
-              </div>
-            </div>
+      <!-- Card: ENVIRONMENTAL CORRELATION (Isolated from Topology) -->
+      <section class="scada-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-icon" style="color: var(--solar-amber);">🌤️</span>
+            ENVIRONMENTAL CORRELATION
           </div>
-
-          <div class="compact-type-block cyan-theme">
-            <span class="adj-label">BUCK CONVERTER</span>
-            <div class="adj-val-massive" id="svgBuckDuties">CV:410 · CC:315</div>
-            <div class="compact-sub-row">
-              <span class="adj-sub" style="color: var(--cyan); font-size: 0.8rem;">SYNCHRONOUS PWM</span>
-            </div>
+          <div id="envCityBadge" class="card-tag" style="color: var(--mppt-cyan); border-color: rgba(0, 205, 255, 0.4);">
+            Gwalior (26.22°N, 78.18°E)
           </div>
         </div>
 
-        <!-- ================= 3. ESP32-S3 MPPT CONTROLLER ================= -->
-        <div class="tier-node-anchor anchor-esp32">
-          <span class="stage-pill cyan">STAGE 03 · MPPT CORE</span>
-          <div class="node-hardware-slot">
-            <div class="esp32-chip-box hardware-card">
-              <span class="esp32-pin1-dot"></span>
-              <span class="esp32-rx-led" title="ESP32-S3 Core Pulse"></span>
-              <div class="chip-vias-left">
-                <span class="gold-via"></span><span class="gold-via"></span><span class="gold-via"></span><span class="gold-via"></span><span class="gold-via"></span>
-              </div>
-              <div class="esp32-metal-shield">
-                <div class="esp32-shield-brand">ESPRESSIF</div>
-                <div class="esp32-shield-model">ESP32-S3</div>
-                <div class="esp32-shield-spec">2.4GHz · BLE</div>
-                <div style="font-family: var(--font-mono); font-size: 0.55rem; color: #71717a; margin-top: 1px;">0x41 SENSE</div>
-              </div>
-              <div class="chip-vias-right">
-                <span class="gold-via"></span><span class="gold-via"></span><span class="gold-via"></span><span class="gold-via"></span><span class="gold-via"></span>
-              </div>
-              <div style="display: flex; justify-content: space-between; width: 100%; font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-dim); margin-top: 6px;">
-                <span>CORE0</span>
-                <span>CORE1</span>
-              </div>
+        <div class="metric-row">
+          <div class="metric-tile">
+            <div class="metric-label">Ambient Temp</div>
+            <div class="metric-val-wrap">
+              <span id="valAmbientTemp" class="metric-value val-cyan">22.8</span>
+              <span class="metric-unit">°C</span>
             </div>
           </div>
-
-          <div class="compact-type-block cyan-theme">
-            <span class="adj-label">MPPT BUS VOLTAGE</span>
-            <div class="adj-val-massive" id="svgMpptV">12.58 V</div>
-            <div class="compact-sub-row">
-              <div><span class="sub-dim">I:</span> <span class="adj-sub" id="svgMpptA">0.62 A</span></div>
-              <div><span class="sub-dim">P:</span> <span class="adj-sub" id="svgMpptW" style="color: var(--cyan); font-weight: 700;">7.80 W</span></div>
+          <div class="metric-tile">
+            <div class="metric-label">Cloud Cover</div>
+            <div class="metric-val-wrap">
+              <span id="valCloudCover" class="metric-value val-amber">0</span>
+              <span class="metric-unit">%</span>
             </div>
-            <div class="thermal-badge" style="color: #ff5252; font-weight: 800; font-size: 1rem; background: rgba(255, 82, 82, 0.08); border: 1px solid rgba(255, 82, 82, 0.4); border-radius: 6px; padding: 4px 12px; margin-top: 10px; display: inline-block; text-shadow: 0 0 8px rgba(255, 82, 82, 0.5);">
-              <span>HEATSINK TEMP: </span><span id="ui-temp">32.5 °C</span>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Avail. Sun (10W)</div>
+            <div class="metric-val-wrap">
+              <span id="valAvailSunW" class="metric-value val-green">10.00</span>
+              <span class="metric-unit">W</span>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Efficiency Ratio</div>
+            <div class="metric-val-wrap">
+              <span id="valExtractionRatio" class="metric-value val-green">84.5</span>
+              <span class="metric-unit">%</span>
             </div>
           </div>
         </div>
 
-        <!-- ================= 4. GPIO 21 RELAY CONTACTOR ================= -->
-        <div class="tier-node-anchor anchor-relay">
-          <span class="stage-pill cyan">STAGE 04 · ISOLATION</span>
-          <div class="node-hardware-slot">
-            <div class="relay-3d-box hardware-card">
-              <div class="relay-3d-title">
-                <span>GPIO 21 RELAY</span>
-                <span id="svgMpptModeTag" style="font-size: 0.65rem; font-family: var(--font-mono); color: var(--gold);">TRACKING</span>
-              </div>
-              <div class="relay-inspection-window">
-                <svg class="relay-contacts-svg" viewBox="0 0 140 50">
-                  <circle cx="30" cy="25" r="5" fill="#ffc400" id="svgContactL"/>
-                  <circle cx="110" cy="25" r="5" fill="#ffc400" id="svgContactR"/>
-                  <line x1="30" y1="25" x2="108" y2="25" stroke="#00e5ff" stroke-width="3.5" stroke-linecap="round" id="svgContactBar"/>
-                </svg>
-              </div>
-              <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim);">
-                <span>HEAVY-DUTY</span>
-                <span>COIL 5V</span>
-              </div>
+        <!-- Extraction Ratio Progress Bar -->
+        <div class="progress-section">
+          <div class="progress-item">
+            <div class="progress-header">
+              <span>Solar Harvest vs Available Insolation (10W Panel)</span>
+              <span id="labelExtractionRatio">84.5% (8.45W / 10.00W)</span>
             </div>
-          </div>
-
-          <div class="compact-type-block cyan-theme">
-            <span class="adj-label">RELAY CONTACTOR</span>
-            <div class="adj-val-massive" id="svgRelayStatusText">CLOSED</div>
-            <div class="compact-sub-row">
-              <span class="adj-sub" style="font-size: 0.8rem; color: var(--text-muted);">CIRCUIT ISOLATION</span>
+            <div class="progress-track">
+              <div id="barExtractionRatio" class="progress-fill fill-green" style="width: 84.5%;"></div>
             </div>
           </div>
         </div>
 
-        <!-- ================= 5. 3S LI-ION BATTERY PACK ================= -->
-        <div class="tier-node-anchor anchor-battery">
-          <span class="stage-pill green">STAGE 05 · STORAGE</span>
-          <div class="node-hardware-slot">
-            <div class="battery-pack-translucent hardware-card">
-              <div class="battery-pack-title">3S LI-ION PACK</div>
-              <div class="battery-cylinders-row">
-                <div class="li-cylinder"></div>
-                <div class="li-cylinder"></div>
-                <div class="li-cylinder"></div>
-              </div>
-              <div class="battery-busbar-welded"></div>
-              <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.65rem; color: var(--emerald);">
-                <span>12.6V MAX</span>
-                <span>ADC1 TAPPED</span>
-              </div>
+        <!-- Environmental Math & Status Footer -->
+        <div style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: var(--dark-navy-inner); border-radius: 4px; border: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 4px;">
+          <span id="envDescText">Live: Clear sky • OpenWeatherMap API</span>
+          <span id="badgeEnvStatus" style="color: var(--status-green); font-weight: 700;">OPTIMAL EXTRACTION (MPPT PEAK)</span>
+        </div>
+      </section>
+
+      <!-- Card 2: Buck Converter CV/CC Control (GPIO 16 & 17 @ 20kHz) -->
+      <section class="scada-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-icon" style="color: var(--mppt-cyan);">⚡</span>
+            Buck CV/CC Control (GPIO 16/17)
+          </div>
+          <div id="badgeCvStable" class="card-tag" style="color: var(--status-green); border-color: rgba(0, 230, 110, 0.4);">
+            ±50mV / 300ms [STABLE]
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-tile">
+            <div class="metric-label">Vout Target</div>
+            <div class="metric-val-wrap">
+              <span id="valVoutTarget" class="metric-value val-cyan">12.60</span>
+              <span class="metric-unit">V</span>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Iout Max</div>
+            <div class="metric-val-wrap">
+              <span id="valIoutMax" class="metric-value val-cyan">0.60</span>
+              <span class="metric-unit">A</span>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Efficiency</div>
+            <div class="metric-val-wrap">
+              <span id="valEfficiency" class="metric-value val-green">92.3</span>
+              <span class="metric-unit">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bars: CV & CC Duty (0-1023) -->
+        <div class="progress-section">
+          <div class="progress-item">
+            <div class="progress-header">
+              <span>CV PWM Duty (GPIO 16 - 20kHz)</span>
+              <span id="labelCvDuty">410 / 1023 (40.1%)</span>
+            </div>
+            <div class="progress-track">
+              <div id="barCvDuty" class="progress-fill fill-cyan" style="width: 40.1%;"></div>
             </div>
           </div>
 
-          <div class="compact-type-block emerald-theme">
-            <span class="adj-label">PACK VOLTAGE</span>
-            <div class="adj-val-massive" id="svgBattV">12.54 V</div>
-            <div class="compact-sub-row">
-              <span class="sub-dim">SOC:</span>
-              <span class="adj-sub" id="svgBattSoc" style="color: var(--emerald); font-weight: 800;">88%</span>
+          <div class="progress-item">
+            <div class="progress-header">
+              <span>CC PWM Duty (GPIO 17 - 20kHz)</span>
+              <span id="labelCcDuty">315 / 1023 (30.8%)</span>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         TASK 3: EXECUTIVE OVERVIEW SUB-PANEL (RESTORED SPACIOUS CARDS)
-         ====================================================================== -->
-    <section class="overview-sub-panel">
-      <!-- Top-Right Header with System Status Badges -->
-      <div class="overview-header-with-badges">
-        <div class="section-title-wrap">
-          <div class="section-icon">📊</div>
-          <div>
-            <h2 class="section-title">Executive Overview</h2>
-            <p class="section-subtitle">Real-Time Core Performance Telemetry &amp; System Health</p>
-          </div>
-        </div>
-
-        <!-- System Status Badges in Top-Right of this Sub-Panel -->
-        <div class="header-badges" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-          <div class="status-badge badge-online" id="badgeWs">
-            <span class="status-dot"></span>
-            <span id="badgeWsText">Online</span>
-          </div>
-          <div class="status-badge badge-cyan" id="badgeSensors">
-            <span>0x40 OK</span> · <span>0x41 OK</span>
-          </div>
-          <div class="status-badge badge-cyan" id="badgeBattRelay">
-            Battery Relay: Connected
-          </div>
-          <div class="status-badge badge-gold" id="badgeMpptState">
-            MPPT: TRACKING
-          </div>
-        </div>
-      </div>
-
-      <!-- Clean Flat Glassmorphic Cards with Glowing Cyan/Green Numbers -->
-      <div class="overview-cards-row">
-        <!-- Metric 1: Solar Input Power -->
-        <div class="flat-glass-card">
-          <div class="flat-card-label">
-            <span>Solar Input Power</span>
-            <span style="font-family: var(--font-mono); font-size: 0.78rem;">INA219 0x40</span>
-          </div>
-          <div class="flat-card-number gold">
-            <span id="ovSolarW">8.45</span>
-            <span class="flat-card-unit">W</span>
-          </div>
-          <div class="flat-card-footer">
-            <span id="ovSolarV">17.60</span> V · <span id="ovSolarA">0.48</span> A
-          </div>
-        </div>
-
-        <!-- Metric 2: MPPT Output Power -->
-        <div class="flat-glass-card">
-          <div class="flat-card-label">
-            <span>MPPT Output Power</span>
-            <span style="font-family: var(--font-mono); font-size: 0.78rem;">INA219 0x41</span>
-          </div>
-          <div class="flat-card-number cyan">
-            <span id="ovMpptW">7.80</span>
-            <span class="flat-card-unit">W</span>
-          </div>
-          <div class="flat-card-footer">
-            <span id="ovMpptV">12.58</span> V · <span id="ovMpptEff">92.3</span>% Efficiency
-          </div>
-        </div>
-
-        <!-- Metric 3: AC Microgrid Load -->
-        <div class="flat-glass-card">
-          <div class="flat-card-label">
-            <span>AC Microgrid Load</span>
-            <span style="font-family: var(--font-mono); font-size: 0.78rem;">PZEM-004T</span>
-          </div>
-          <div class="flat-card-number cyan">
-            <span id="ui-ac-load"><span id="ovAcW">80.6</span> W</span>
-          </div>
-          <div class="flat-card-footer">
-            <span id="ovAcV">230.4</span> V · <span id="ovAcA">0.35</span> A
-          </div>
-        </div>
-
-        <!-- Metric 4: Microgrid Arbitrage / Grid Savings -->
-        <div class="flat-glass-card card-arbitrage">
-          <div class="flat-card-label">
-            <span style="color: var(--emerald); font-weight: 700; letter-spacing: 0.8px;">MICROGRID ARBITRAGE</span>
-            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--emerald); background: var(--emerald-dim); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.3);">SAVINGS</span>
-          </div>
-          <div class="flat-card-number emerald" style="font-size: clamp(1.8rem, 2vw, 2.4rem); font-family: var(--font-mono); font-weight: 800; letter-spacing: -0.5px;">
-            <span id="ui-savings">₹ 0.0000</span>
-          </div>
-          <div class="flat-card-footer" style="color: #6ee7b7; font-size: 0.82rem;">
-            Solar vs Grid Tariff Delta Accumulator
-          </div>
-        </div>
-
-        <!-- Metric 5: Battery SoC -->
-        <div class="flat-glass-card">
-          <div class="flat-card-label">
-            <span>Battery State of Charge</span>
-            <span style="font-family: var(--font-mono); font-size: 0.78rem;" id="ovPackV">12.54 V</span>
-          </div>
-          <div class="flat-card-number emerald">
-            <span id="ovBattSoc">88</span>
-            <span class="flat-card-unit">%</span>
-          </div>
-          <div class="soc-track-flat">
-            <div class="soc-fill-flat" id="ovSocBar" style="width: 88%;"></div>
-          </div>
-          <div class="flat-card-footer">
-            3S Lithium-Ion Pack · Balanced
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SECTION 3: GENERATION & CONTROL (SPLIT VIEW)
-         ====================================================================== -->
-    <div class="split-grid">
-      <!-- Left: Solar Input (INA219 0x40) -->
-      <section class="scada-card" style="margin-bottom: 0;">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-icon">☀️</div>
-            <div>
-              <h2 class="section-title">Solar Input Subsystem</h2>
-              <p class="section-subtitle">Primary Generation · INA219 (I2C 0x40)</p>
+            <div class="progress-track">
+              <div id="barCcDuty" class="progress-fill fill-amber" style="width: 30.8%;"></div>
             </div>
-          </div>
-          <span class="section-tag" id="solarSensorTag">0x40 OK</span>
-        </div>
-
-        <div class="stats-card-grid">
-          <div class="stat-box">
-            <span class="stat-box-label">Solar Voltage</span>
-            <div class="stat-box-value gold"><span id="solarV">17.60</span> <span class="stat-box-unit">V</span></div>
-          </div>
-          <div class="stat-box">
-            <span class="stat-box-label">Solar Current</span>
-            <div class="stat-box-value gold"><span id="solarA">0.48</span> <span class="stat-box-unit">A</span></div>
-          </div>
-          <div class="stat-box">
-            <span class="stat-box-label">Solar Power</span>
-            <div class="stat-box-value gold"><span id="solarW">8.45</span> <span class="stat-box-unit">W</span></div>
-          </div>
-        </div>
-
-        <div class="sub-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px;">
-            <span style="font-weight: 600; font-size: 0.95rem;">Threshold Limits</span>
-            <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--emerald);">ARMED &amp; NORMAL</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--silver);">
-            <span>UVLO Undervoltage Floor:</span>
-            <span style="font-family: var(--font-mono); color: var(--white); font-weight: 600;">&gt; 14.0 V</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--silver);">
-            <span>OVP Overvoltage Limit:</span>
-            <span style="font-family: var(--font-mono); color: var(--white); font-weight: 600;">&lt; 24.0 V</span>
           </div>
         </div>
       </section>
 
-      <!-- Right: Buck CV/CC PWM (GPIO 16/17) -->
-      <section class="scada-card" style="margin-bottom: 0;">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-icon">⚙️</div>
-            <div>
-              <h2 class="section-title">Buck CV/CC Stage &amp; PWM</h2>
-              <p class="section-subtitle">Synchronous Dual PWM · GPIO 16 (CV) / GPIO 17 (CC)</p>
-            </div>
+      <!-- Card 3: Protection Supervisor -->
+      <section class="scada-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-icon" style="color: var(--status-green);">🛡️</span>
+            Protection Supervisor
           </div>
-          <span class="section-tag" id="cvStableTag">REGULATED</span>
+          <div class="card-tag">Hardware Limits</div>
         </div>
 
-        <div class="stats-card-grid">
-          <div class="stat-box">
-            <span class="stat-box-label">Target Vout</span>
-            <div class="stat-box-value cyan" id="voutTarget">12.60 <span class="stat-box-unit">V</span></div>
-          </div>
-          <div class="stat-box">
-            <span class="stat-box-label">Max Current</span>
-            <div class="stat-box-value cyan" id="ioutMax">0.60 <span class="stat-box-unit">A</span></div>
-          </div>
-          <div class="stat-box">
-            <span class="stat-box-label">Efficiency</span>
-            <div class="stat-box-value cyan"><span id="buckEff">92.3</span> <span class="stat-box-unit">%</span></div>
-          </div>
-        </div>
-
-        <div class="sub-card">
-          <!-- CV Duty -->
-          <div class="duty-slider-wrap">
-            <div class="duty-slider-header">
-              <span>Constant Voltage PWM (GPIO 16)</span>
-              <span id="cvDutyReadout" style="color: var(--cyan); font-weight: 600;">410 / 1023 (40.1%)</span>
-            </div>
-            <div class="duty-slider-track">
-              <div class="duty-slider-fill-cv" id="cvDutyBar" style="width: 40.1%;"></div>
-            </div>
+        <div class="supervisor-box">
+          <div id="faultBox" class="fault-indicator">
+            <span>FAULT LATCH:</span>
+            <span id="valFaultReason">NONE</span>
           </div>
 
-          <!-- CC Duty -->
-          <div class="duty-slider-wrap">
-            <div class="duty-slider-header">
-              <span>Constant Current PWM (GPIO 17)</span>
-              <span id="ccDutyReadout" style="color: var(--gold); font-weight: 600;">315 / 1023 (30.8%)</span>
+          <div class="status-pills-row">
+            <div class="status-pill">
+              <span class="status-pill-title">OVP Ceiling</span>
+              <span class="status-pill-val">12.65V Trip</span>
             </div>
-            <div class="duty-slider-track">
-              <div class="duty-slider-fill-cc" id="ccDutyBar" style="width: 30.8%;"></div>
+            <div class="status-pill">
+              <span class="status-pill-title">OCP Trip</span>
+              <span class="status-pill-val">1.20A Hard</span>
+            </div>
+            <div class="status-pill">
+              <span class="status-pill-title">Watchdog</span>
+              <span class="status-pill-val">3s Safe</span>
             </div>
           </div>
         </div>
       </section>
+
     </div>
 
     <!-- ======================================================================
-         SECTION 4: BATTERY HEALTH & ADC1 CELL TAP MONITOR
+         CENTER COLUMN: Hardware Topology & 1S-4S Cell Tap Monitor
          ====================================================================== -->
-    <section class="scada-card">
-      <div class="section-header">
-        <div class="section-title-wrap">
-          <div class="section-icon">🔋</div>
-          <div>
-            <h2 class="section-title">Battery Subsystem &amp; Cell Tap Monitor</h2>
-            <p class="section-subtitle">Li-Ion Multicell Array (1S-4S ADC1) · Summed Pack Voltage &amp; Active Balancing</p>
-          </div>
-        </div>
-        <div style="display: flex; gap: 10px;">
-          <span class="section-tag" id="battConfigText">3S Li-ion</span>
-          <span class="section-tag" style="color: var(--cyan); border-color: rgba(0, 229, 255, 0.4); background: var(--cyan-dim);" id="cellDeltaText">&Delta; 0.02 V</span>
-        </div>
-      </div>
+    <div class="scada-col">
 
-      <div style="display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1rem;">
-        <div style="background: rgba(14, 14, 16, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 20px; display: flex; align-items: baseline; gap: 12px;">
-          <span style="font-size: 0.95rem; color: var(--text-muted); text-transform: uppercase;">Pack Voltage:</span>
-          <span style="font-size: 2.4rem; font-weight: 800; color: var(--emerald);" id="battPackV">12.54</span>
-          <span style="font-size: 1.1rem; color: var(--text-muted);">V</span>
-        </div>
-        <div style="background: rgba(14, 14, 16, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 20px; display: flex; align-items: baseline; gap: 12px;">
-          <span style="font-size: 0.95rem; color: var(--text-muted); text-transform: uppercase;">Pack SoC:</span>
-          <span style="font-size: 2.4rem; font-weight: 800; color: var(--emerald);" id="battSocPct">88</span>
-          <span style="font-size: 1.1rem; color: var(--text-muted);">%</span>
-        </div>
-      </div>
-
-      <div class="cells-grid">
-        <!-- Cell 1 -->
-        <div class="cell-large-card active" id="cellCard0">
-          <div class="cell-card-header">
-            <span class="cell-number-tag">CELL 1 (GPIO 1)</span>
-            <span class="cell-status-pill" id="cellStatus0">Balanced</span>
+      <!-- Top Card: Animated SVG Power Flow -->
+      <section class="scada-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-icon" style="color: var(--mppt-cyan);">🔄</span>
+            Hardware Topology & Power Flow
           </div>
-          <div class="cell-voltage-display">
-            <span id="cellVal0">4.18</span>
-            <span class="stat-box-unit">V</span>
-          </div>
-          <div class="cell-level-bar-track">
-            <div class="cell-level-bar-fill" id="cellBar0" style="width: 98%;"></div>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">
-            <span>3.0V - 4.2V</span>
-            <span id="cellPct0">98%</span>
+          <div id="flowStatusBadge" class="card-tag" style="color: var(--status-green); border-color: rgba(0, 230, 110, 0.4);">
+            ACTIVE STREAM
           </div>
         </div>
 
-        <!-- Cell 2 -->
-        <div class="cell-large-card active" id="cellCard1">
-          <div class="cell-card-header">
-            <span class="cell-number-tag">CELL 2 (GPIO 2)</span>
-            <span class="cell-status-pill" id="cellStatus1">Balanced</span>
+        <div class="topology-container">
+          <svg class="topology-svg" viewBox="0 0 740 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gradFlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffb800" />
+                <stop offset="45%" stop-color="#00cdff" />
+                <stop offset="100%" stop-color="#007fff" />
+              </linearGradient>
+              <filter id="glowFlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Flow Connecting Bus Lines (Background guide) -->
+            <path d="M 125 105 L 180 105" stroke="#1c335a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 320 105 L 360 105" stroke="#1c335a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 485 105 L 525 105" stroke="#1c335a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 605 105 L 635 105" stroke="#1c335a" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Animated Flow Lines (Glow & Dash) -->
+            <path id="svgFlow1" class="flow-line-active" d="M 125 105 L 180 105" stroke="var(--solar-amber)" stroke-width="4" stroke-linecap="round" filter="url(#glowFlow)"/>
+            <path id="svgFlow2" class="flow-line-active" d="M 320 105 L 360 105" stroke="var(--mppt-cyan)" stroke-width="4" stroke-linecap="round" filter="url(#glowFlow)"/>
+            <path id="svgFlow3" class="flow-line-active" d="M 485 105 L 525 105" stroke="var(--mppt-cyan)" stroke-width="4" stroke-linecap="round" filter="url(#glowFlow)"/>
+            <path id="svgFlow4" class="flow-line-active" d="M 605 105 L 635 105" stroke="var(--vivid-blue)" stroke-width="4" stroke-linecap="round" filter="url(#glowFlow)"/>
+
+            <!-- STAGE 1: 10W Solar PV (0x40) -->
+            <g transform="translate(10, 20)">
+              <rect width="115" height="170" rx="8" fill="#060e1f" stroke="#ffb800" stroke-width="1.5"/>
+              <rect x="8" y="8" width="99" height="24" rx="4" fill="rgba(255, 184, 0, 0.15)"/>
+              <text x="57" y="24" fill="#ffb800" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="middle">10W SOLAR PV</text>
+              <text x="57" y="44" fill="#9bb4cd" font-family="'Inter', sans-serif" font-size="9" text-anchor="middle">INA219 [0x40]</text>
+              
+              <!-- Solar PV Grid Lines -->
+              <rect x="18" y="52" width="79" height="52" rx="3" fill="#081830" stroke="#23416e"/>
+              <line x1="18" y1="69" x2="97" y2="69" stroke="#33588a"/>
+              <line x1="18" y1="86" x2="97" y2="86" stroke="#33588a"/>
+              <line x1="44" y1="52" x2="44" y2="104" stroke="#33588a"/>
+              <line x1="71" y1="52" x2="71" y2="104" stroke="#33588a"/>
+
+              <!-- Live Values in SVG -->
+              <text x="57" y="124" fill="#ffb800" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="800" text-anchor="middle" id="svgSolarV">17.60 V</text>
+              <text x="57" y="142" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" text-anchor="middle" id="svgSolarA">0.48 A</text>
+              <text x="57" y="158" fill="#9bb4cd" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle" id="svgSolarW">8.45 W</text>
+            </g>
+
+            <!-- STAGE 2: CV/CC Buck Stage (GPIO 16/17 @ 20kHz) -->
+            <g transform="translate(180, 20)">
+              <rect width="140" height="170" rx="8" fill="#060e1f" stroke="#00cdff" stroke-width="1.5"/>
+              <rect x="8" y="8" width="124" height="24" rx="4" fill="rgba(0, 205, 255, 0.15)"/>
+              <text x="70" y="24" fill="#00cdff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="middle">CV/CC BUCK STAGE</text>
+              <text x="70" y="44" fill="#9bb4cd" font-family="'Inter', sans-serif" font-size="9" text-anchor="middle">GPIO 16/17 (20kHz)</text>
+              
+              <!-- Inductor & Switch Graphic -->
+              <circle cx="48" cy="74" r="14" fill="none" stroke="#00cdff" stroke-width="2"/>
+              <circle cx="72" cy="74" r="14" fill="none" stroke="#00cdff" stroke-width="2"/>
+              <circle cx="96" cy="74" r="14" fill="none" stroke="#00cdff" stroke-width="2"/>
+
+              <text x="70" y="112" fill="#9bb4cd" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">CONVERTER PWM</text>
+              <text x="70" y="128" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" text-anchor="middle" id="svgDuty">CV: 410 | CC: 315</text>
+              <text x="70" y="148" fill="#00e66e" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="800" text-anchor="middle" id="svgEff">EFF: 92.3%</text>
+            </g>
+
+            <!-- STAGE 3: MPPT Output (INA219 0x41) -->
+            <g transform="translate(360, 20)">
+              <rect width="125" height="170" rx="8" fill="#060e1f" stroke="#00cdff" stroke-width="1.5"/>
+              <rect x="8" y="8" width="109" height="24" rx="4" fill="rgba(0, 205, 255, 0.15)"/>
+              <text x="62" y="24" fill="#00cdff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="middle">MPPT OUTPUT</text>
+              <text x="62" y="44" fill="#9bb4cd" font-family="'Inter', sans-serif" font-size="9" text-anchor="middle">INA219 [0x41]</text>
+
+              <rect x="18" y="54" width="89" height="50" rx="4" fill="#091b36" stroke="#23416e"/>
+              <text x="62" y="74" fill="#9bb4cd" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">VOUT / IOUT</text>
+              <text x="62" y="93" fill="#00cdff" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" text-anchor="middle" id="svgMpptPow">7.80 W</text>
+
+              <text x="62" y="124" fill="#00cdff" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="800" text-anchor="middle" id="svgMpptV">12.58 V</text>
+              <text x="62" y="142" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" text-anchor="middle" id="svgMpptA">0.62 A</text>
+              <text x="62" y="158" fill="#00e66e" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">TRACKING</text>
+            </g>
+
+            <!-- STAGE 4: GPIO 21 Battery Relay -->
+            <g transform="translate(525, 45)">
+              <rect width="80" height="120" rx="6" fill="#060e1f" stroke="#00e66e" stroke-width="1.5" id="svgRelayBox"/>
+              <text x="40" y="22" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700" text-anchor="middle">GPIO 21</text>
+              <text x="40" y="38" fill="#9bb4cd" font-family="'Inter', sans-serif" font-size="8" text-anchor="middle">RELAY</text>
+              
+              <!-- Relay Switch Symbol -->
+              <circle cx="25" cy="65" r="3.5" fill="#00e66e" id="svgRelayP1"/>
+              <circle cx="55" cy="65" r="3.5" fill="#00e66e" id="svgRelayP2"/>
+              <line id="svgRelayArm" x1="25" y1="65" x2="55" y2="65" stroke="#00e66e" stroke-width="3" stroke-linecap="round"/>
+
+              <text x="40" y="98" fill="#00e66e" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700" text-anchor="middle" id="svgRelayState">CLOSED</text>
+              <text x="40" y="110" fill="#9bb4cd" font-family="'JetBrains Mono', monospace" font-size="7.5" text-anchor="middle">(LOW: ON)</text>
+            </g>
+
+            <!-- STAGE 5: 3S Li-ion & AC Bus -->
+            <g transform="translate(635, 20)">
+              <rect width="95" height="170" rx="8" fill="#060e1f" stroke="#007fff" stroke-width="1.5"/>
+              <rect x="6" y="8" width="83" height="24" rx="4" fill="rgba(0, 127, 255, 0.15)"/>
+              <text x="47" y="24" fill="#007fff" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" text-anchor="middle">3S LI-ION</text>
+              <text x="47" y="44" fill="#9bb4cd" font-family="'Inter', sans-serif" font-size="8.5" text-anchor="middle">& AC BUS</text>
+
+              <!-- Battery Cell Icons -->
+              <rect x="25" y="56" width="45" height="12" rx="2" fill="#007fff" opacity="0.9"/>
+              <rect x="25" y="72" width="45" height="12" rx="2" fill="#007fff" opacity="0.9"/>
+              <rect x="25" y="88" width="45" height="12" rx="2" fill="#007fff" opacity="0.9"/>
+
+              <text x="47" y="122" fill="#007fff" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="800" text-anchor="middle" id="svgBattV">12.54 V</text>
+              <text x="47" y="138" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="middle" id="svgBattSoc">88% SOC</text>
+              <text x="47" y="156" fill="#9bb4cd" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="middle">PZEM BUS</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Bottom Card: Battery Monitor (1S-4S Cell Tap Monitor) -->
+      <section class="scada-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-icon" style="color: var(--vivid-blue);">🔋</span>
+            Battery Monitor (1S-4S Cell Taps)
           </div>
-          <div class="cell-voltage-display">
-            <span id="cellVal1">4.17</span>
-            <span class="stat-box-unit">V</span>
-          </div>
-          <div class="cell-level-bar-track">
-            <div class="cell-level-bar-fill" id="cellBar1" style="width: 97%;"></div>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">
-            <span>3.0V - 4.2V</span>
-            <span id="cellPct1">97%</span>
+          <div class="card-tag" style="color: var(--vivid-blue); border-color: rgba(0, 127, 255, 0.4);">
+            Config: 3S Li-ion (12.60V)
           </div>
         </div>
 
-        <!-- Cell 3 -->
-        <div class="cell-large-card active" id="cellCard2">
-          <div class="cell-card-header">
-            <span class="cell-number-tag">CELL 3 (GPIO 3)</span>
-            <span class="cell-status-pill" id="cellStatus2">Balanced</span>
-          </div>
-          <div class="cell-voltage-display">
-            <span id="cellVal2">4.19</span>
-            <span class="stat-box-unit">V</span>
-          </div>
-          <div class="cell-level-bar-track">
-            <div class="cell-level-bar-fill" id="cellBar2" style="width: 99%;"></div>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">
-            <span>3.0V - 4.2V</span>
-            <span id="cellPct2">99%</span>
-          </div>
-        </div>
-
-        <!-- Cell 4 (N/A in 3S setup) -->
-        <div class="cell-large-card dimmed" id="cellCard3">
-          <div class="cell-card-header">
-            <span class="cell-number-tag">CELL 4 (GPIO 4)</span>
-            <span class="cell-status-pill" id="cellStatus3" style="background: rgba(255,255,255,0.06); color: var(--text-muted);">N/A</span>
-          </div>
-          <div class="cell-voltage-display">
-            <span id="cellVal3">N/A</span>
-            <span class="stat-box-unit">V</span>
-          </div>
-          <div class="cell-level-bar-track">
-            <div class="cell-level-bar-fill" id="cellBar3" style="width: 0%;"></div>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">
-            <span>UNPOPULATED</span>
-            <span id="cellPct3">—</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SECTION 5: AC TELEMETRY & PRIORITY LOADS (SPLIT VIEW)
-         ====================================================================== -->
-    <div class="split-grid">
-      <!-- Left: PZEM-004T (UART1) -->
-      <section class="scada-card" style="margin-bottom: 0;">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-icon">🔌</div>
-            <div>
-              <h2 class="section-title">AC Microgrid Telemetry</h2>
-              <p class="section-subtitle">Inverter Output · PZEM-004T (UART1)</p>
+        <div class="metric-row">
+          <div class="metric-tile">
+            <div class="metric-label">Pack Voltage</div>
+            <div class="metric-val-wrap">
+              <span id="valBattPackV" class="metric-value val-blue">12.54</span>
+              <span class="metric-unit">V</span>
             </div>
           </div>
-          <span class="section-tag" id="pzemStatusTag">UART1 ONLINE</span>
+          <div class="metric-tile">
+            <div class="metric-label">State of Charge</div>
+            <div class="metric-val-wrap">
+              <span id="valBattSoc" class="metric-value val-green">88</span>
+              <span class="metric-unit">%</span>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Cell Balance ΔV</div>
+            <div class="metric-val-wrap">
+              <span id="valCellDelta" class="metric-value val-cyan">0.02</span>
+              <span class="metric-unit">V</span>
+            </div>
+          </div>
         </div>
 
-        <div class="pzem-grid">
-          <div class="stat-box">
-            <span class="stat-box-label">AC Voltage</span>
-            <div class="stat-box-value cyan"><span id="acV">230.4</span> <span class="stat-box-unit">V</span></div>
+        <!-- 1S-4S Individual Cell Readings -->
+        <div class="cell-grid">
+          <!-- C1 -->
+          <div class="cell-tile">
+            <div class="cell-header">
+              <span>C1 (GPIO 1)</span>
+              <span class="cell-meta">2.32x</span>
+            </div>
+            <div id="valCell1" class="cell-val">4.18 V</div>
+            <div class="cell-bar-wrap">
+              <div id="barCell1" class="cell-bar-fill" style="width: 95%;"></div>
+            </div>
           </div>
-          <div class="stat-box">
-            <span class="stat-box-label">AC Current</span>
-            <div class="stat-box-value cyan"><span id="acA">0.35</span> <span class="stat-box-unit">A</span></div>
+
+          <!-- C2 -->
+          <div class="cell-tile">
+            <div class="cell-header">
+              <span>C2 (GPIO 6)</span>
+              <span class="cell-meta">4.64x</span>
+            </div>
+            <div id="valCell2" class="cell-val">4.17 V</div>
+            <div class="cell-bar-wrap">
+              <div id="barCell2" class="cell-bar-fill" style="width: 94%;"></div>
+            </div>
           </div>
-          <div class="stat-box">
-            <span class="stat-box-label">Active Power</span>
-            <div class="stat-box-value cyan"><span id="acW">80.6</span> <span class="stat-box-unit">W</span></div>
+
+          <!-- C3 -->
+          <div class="cell-tile">
+            <div class="cell-header">
+              <span>C3 (GPIO 7)</span>
+              <span class="cell-meta">6.96x</span>
+            </div>
+            <div id="valCell3" class="cell-val">4.19 V</div>
+            <div class="cell-bar-wrap">
+              <div id="barCell3" class="cell-bar-fill" style="width: 96%;"></div>
+            </div>
           </div>
-          <div class="stat-box">
-            <span class="stat-box-label">Frequency</span>
-            <div class="stat-box-value cyan"><span id="acFreq">50.0</span> <span class="stat-box-unit">Hz</span></div>
-          </div>
-          <div class="stat-box">
-            <span class="stat-box-label">Power Factor</span>
-            <div class="stat-box-value cyan"><span id="acPf">0.98</span> <span class="stat-box-unit">cos&phi;</span></div>
-          </div>
-          <div class="stat-box">
-            <span class="stat-box-label">Energy</span>
-            <div class="stat-box-value cyan"><span id="acKwh">1.24</span> <span class="stat-box-unit">kWh</span></div>
+
+          <!-- C4 -->
+          <div class="cell-tile" style="opacity: 0.55;">
+            <div class="cell-header">
+              <span>C4 (GPIO 3)</span>
+              <span class="cell-meta">9.28x</span>
+            </div>
+            <div id="valCell4" class="cell-val" style="color: var(--text-muted);">0.00 V</div>
+            <div class="cell-bar-wrap">
+              <div id="barCell4" class="cell-bar-fill" style="width: 0%;"></div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Right: Priority Loads (GPIO Relays) -->
-      <section class="scada-card" style="margin-bottom: 0;">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-icon">🎛️</div>
-            <div>
-              <h2 class="section-title">Priority Load Shedding</h2>
-              <p class="section-subtitle">Automated Relays · GPIO 18 / 19 / 20</p>
-            </div>
-          </div>
-          <span class="section-tag">TRIAGE ACTIVE</span>
-        </div>
-
-        <div class="load-switch-list">
-          <!-- Relay 1: Low Priority (Shed First) -->
-          <div class="load-switch-card" id="rowRelay1">
-            <div>
-              <div style="font-weight: 700; font-size: 1.05rem; color: var(--silver);">Auxiliary Appliances &amp; HVAC</div>
-              <div class="load-switch-desc" id="descRelay1">LOW PRIORITY · SHED DUE TO CURRENT LIMIT</div>
-            </div>
-            <div class="oversized-toggle">
-              <div class="oversized-thumb"></div>
-            </div>
-          </div>
-
-          <!-- Relay 2: Medium Priority -->
-          <div class="load-switch-card energized" id="rowRelay2">
-            <div>
-              <div style="font-weight: 700; font-size: 1.05rem; color: var(--silver);">Kitchen &amp; Workstation Circuits</div>
-              <div class="load-switch-desc" id="descRelay2">MEDIUM PRIORITY · ACTIVE</div>
-            </div>
-            <div class="oversized-toggle">
-              <div class="oversized-thumb"></div>
-            </div>
-          </div>
-
-          <!-- Relay 3: High Priority (Critical) -->
-          <div class="load-switch-card energized" id="rowRelay3">
-            <div>
-              <div style="font-weight: 700; font-size: 1.05rem; color: var(--silver);">Life Safety &amp; Networking Core</div>
-              <div class="load-switch-desc" id="descRelay3">HIGH PRIORITY · ALWAYS MAINTAINED</div>
-            </div>
-            <div class="oversized-toggle">
-              <div class="oversized-thumb"></div>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
 
     <!-- ======================================================================
-         SECTION 6: ANALYTICS & PROTECTION SUPERVISOR (SPLIT VIEW)
+         RIGHT COLUMN: AC Microgrid & Load Management
          ====================================================================== -->
-    <div class="split-grid">
-      <!-- Left: Rolling Voltage Trend -->
-      <section class="scada-card" style="margin-bottom: 0;">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-icon">📈</div>
-            <div>
-              <h2 class="section-title">Dynamic Voltage Analytics</h2>
-              <p class="section-subtitle">30-Second Rolling Waveform · Solar V vs MPPT Bus V</p>
-            </div>
+    <div class="scada-col">
+
+      <!-- Top Card: AC Inverter Output (PZEM-004T) -->
+      <section class="scada-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-icon" style="color: var(--mppt-cyan);">🔌</span>
+            AC Inverter Output (PZEM-004T)
           </div>
-          <span class="section-tag">LIVE TELEMETRY</span>
+          <div id="badgePzem" class="card-tag" style="color: var(--status-green); border-color: rgba(0, 230, 110, 0.4);">
+            ONLINE
+          </div>
         </div>
 
-        <div class="chart-container-wrap">
-          <canvas id="voltageChart"></canvas>
+        <div class="metric-row">
+          <div class="metric-tile">
+            <div class="metric-label">AC Voltage</div>
+            <div class="metric-val-wrap">
+              <span id="valAcV" class="metric-value val-cyan">230.4</span>
+              <span class="metric-unit">V</span>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">AC Current</div>
+            <div class="metric-val-wrap">
+              <span id="valAcA" class="metric-value val-cyan">0.35</span>
+              <span class="metric-unit">A</span>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">AC Power</div>
+            <div class="metric-val-wrap">
+              <span id="valAcW" class="metric-value val-cyan">80.6</span>
+              <span class="metric-unit">W</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-tile">
+            <div class="metric-label">Frequency</div>
+            <div class="metric-val-wrap">
+              <span id="valAcFreq" class="metric-value" style="font-size: 1.1rem;">50.0</span>
+              <span class="metric-unit">Hz</span>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Power Factor</div>
+            <div class="metric-val-wrap">
+              <span id="valAcPf" class="metric-value" style="font-size: 1.1rem;">0.98</span>
+              <span class="metric-unit">cos φ</span>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Cumulative Energy</div>
+            <div class="metric-val-wrap">
+              <span id="valAcKwh" class="metric-value val-green" style="font-size: 1.1rem;">1.24</span>
+              <span class="metric-unit">kWh</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry History Chart -->
+        <div class="chart-box">
+          <canvas id="scadaPowerChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Bottom Card: Priority Load Shedding -->
+      <section class="scada-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-title-icon" style="color: var(--vivid-blue);">⚖️</span>
+            Priority Load Shedding
+          </div>
+          <div class="card-tag">3-Tier Bus</div>
+        </div>
+
+        <div class="shedding-list">
+          <!-- Relay 1 (Low Priority / Non-Essential) -->
+          <div id="blockRelay1" class="shed-block shed-block-off">
+            <div class="shed-info">
+              <div class="shed-title">
+                <span>Relay 1 // Low Priority (Aux Loads)</span>
+              </div>
+              <div class="shed-desc">Secondary Chargers & Non-Essential Loads (Shed First)</div>
+            </div>
+            <div id="badgeRelay1" class="shed-state-badge state-shed">SHED / OFF</div>
+          </div>
+
+          <!-- Relay 2 (Medium Priority / Important) -->
+          <div id="blockRelay2" class="shed-block shed-block-active">
+            <div class="shed-info">
+              <div class="shed-title">
+                <span>Relay 2 // Medium Priority (Important)</span>
+              </div>
+              <div class="shed-desc">Essential AC Outlets & Refrigeration Units</div>
+            </div>
+            <div id="badgeRelay2" class="shed-state-badge state-engaged">ENGAGED</div>
+          </div>
+
+          <!-- Relay 3 (High Priority / Critical) -->
+          <div id="blockRelay3" class="shed-block shed-block-active">
+            <div class="shed-info">
+              <div class="shed-title">
+                <span>Relay 3 // High Priority (Critical)</span>
+              </div>
+              <div class="shed-desc">SCADA Core, Gateway, Safety Relays & Network Link</div>
+            </div>
+            <div id="badgeRelay3" class="shed-state-badge state-engaged">ENGAGED</div>
+          </div>
+        </div>
+
+        <!-- Thermal & Economic Telemetry Footer -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); background: var(--dark-navy-inner); padding: 8px 12px; border-radius: 4px; border: 1px solid var(--border-subtle);">
+          <div>EST. TEMP: <span id="valTempC" style="color: var(--text-white); font-weight: 700;">28.5 °C</span></div>
+          <div style="text-align: right;">GRID SAVINGS: <span id="valSavings" style="color: var(--status-green); font-weight: 700;">₹ 14.80</span></div>
         </div>
       </section>
 
-      <!-- Right: Protection Supervisor -->
-      <section class="scada-card" style="margin-bottom: 0;">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-icon">🛡️</div>
-            <div>
-              <h2 class="section-title">Protection Supervisor</h2>
-              <p class="section-subtitle">Hardware Safety Interlocks &amp; Fault Status</p>
-            </div>
-          </div>
-          <span class="section-tag">HARDWARE TRIP</span>
-        </div>
-
-        <!-- Fault Status Banner -->
-        <div class="fault-alert-banner" id="faultBanner">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <span id="faultBannerDot" style="width: 10px; height: 10px; border-radius: 50%; background: var(--emerald);"></span>
-            <span>SYSTEM STATUS:</span>
-          </div>
-          <span id="faultReasonText" style="font-size: 1.05rem;">NONE (ALL CLEAR)</span>
-        </div>
-
-        <div class="supervisor-list">
-          <div class="supervisor-item">
-            <div class="supervisor-item-name">
-              <span class="supervisor-dot"></span>
-              <span>Over-Voltage Protection (OVP)</span>
-            </div>
-            <span class="supervisor-item-status">ARMED (&lt; 24.0V)</span>
-          </div>
-
-          <div class="supervisor-item">
-            <div class="supervisor-item-name">
-              <span class="supervisor-dot"></span>
-              <span>Over-Current Protection (OCP)</span>
-            </div>
-            <span class="supervisor-item-status">ARMED (&lt; 1.00A)</span>
-          </div>
-
-          <div class="supervisor-item">
-            <div class="supervisor-item-name">
-              <span class="supervisor-dot"></span>
-              <span>Under-Voltage Lockout (UVLO)</span>
-            </div>
-            <span class="supervisor-item-status">ARMED (&gt; 14.0V)</span>
-          </div>
-
-          <div class="supervisor-item">
-            <div class="supervisor-item-name">
-              <span class="supervisor-dot"></span>
-              <span>Cell Balance Tap Disconnect</span>
-            </div>
-            <span class="supervisor-item-status">MONITORED</span>
-          </div>
-        </div>
-      </section>
     </div>
-
-    <!-- ======================================================================
-         TASK 3: THEORY OF OPERATIONS (RESTORED SPACIOUS PADDING 20px, 0.95rem / 1.5)
-         ====================================================================== -->
-    <section class="theory-footer-section">
-      <div class="theory-section-header">
-        <div class="section-title-wrap">
-          <div class="section-icon">📘</div>
-          <div>
-            <h2 class="section-title" style="font-size: 1.15rem;">Theory of Operations</h2>
-            <p class="section-subtitle">Real-Time Microgrid Operational Fundamentals &amp; Control Theory</p>
-          </div>
-        </div>
-        <span class="section-tag">ENGINEERING REFERENCE</span>
-      </div>
-
-      <div class="theory-grid">
-        <!-- Box 1 (Cyan left border) -->
-        <div class="theory-box theory-box-cyan">
-          <div class="theory-box-title">
-            <span>SCADA Digital Twin</span>
-          </div>
-          <div class="theory-box-desc">
-            ESP32-S3 polls INA219/PZEM sensors at 200ms, streaming a 1Hz JSON payload to this UI via WebSockets.
-          </div>
-        </div>
-
-        <!-- Box 2 (Gold left border) -->
-        <div class="theory-box theory-box-gold">
-          <div class="theory-box-title">
-            <span>MPPT Algorithm</span>
-          </div>
-          <div class="theory-box-desc">
-            Dynamic P&amp;O tracking hunts for the mathematical peak (V &times; I) to extract maximum solar energy despite shifting conditions.
-          </div>
-        </div>
-
-        <!-- Box 3 (Green left border) -->
-        <div class="theory-box theory-box-green">
-          <div class="theory-box-title">
-            <span>CV/CC Buck Stage</span>
-          </div>
-          <div class="theory-box-desc">
-            Steps 17.5V down to 12.6V (CV) while a 20kHz PWM clamps max current to 0.60A (CC) for safe battery charging.
-          </div>
-        </div>
-
-        <!-- Box 4 (Red left border) -->
-        <div class="theory-box theory-box-red">
-          <div class="theory-box-title">
-            <span>Automated Load Shedding</span>
-          </div>
-          <div class="theory-box-desc">
-            ADC1 pins monitor SOC. If thresholds drop, ESP32 executes sequential triage, killing non-essential GPIO relays first.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Page Footer -->
-    <footer class="scada-page-footer">
-      POWERLAY ESP32-S3 Microgrid SCADA Digital Twin Console · Tiered Hardware Topology Edition · 1000ms WebSocket Interval
-    </footer>
 
   </main>
 
   <!-- ========================================================================
-       DATA BINDING & FLOW CONTROLLER JAVASCRIPT
+       FOOTER STATUS BAR
+       ======================================================================== -->
+  <footer class="scada-footer">
+    <div>ESP32-S3 WROOM-1 • Dual Core 240MHz • FreeRTOS Dual-INA219 I2C Architecture</div>
+    <div id="footerTimestamp">System Synchronized: --:--:--</div>
+    <div>Digital Twin Telemetry: 1000ms WebSocket Interval</div>
+  </footer>
+
+  <!-- ========================================================================
+       FRONTEND LOGIC & DATA BINDING (VANILLA JAVASCRIPT)
        ======================================================================== -->
   <script>
-    'use strict';
-
-    /**
-     * Safe numeric parser to guard against undefined crashes
-     */
-    function safeNum(val, fallback = 0) {
-      const n = Number(val);
-      return isNaN(n) ? fallback : n;
-    }
-
     /* ======================================================================
-       CHART.JS: 30-SECOND ROLLING DUAL-LINE VOLTAGE TRENDS
+       CHART.JS REAL-TIME TELEMETRY GRAPH
        ====================================================================== */
-    const MAX_POINTS = 30;
-    const canvas = document.getElementById('voltageChart');
-    const ctx = canvas.getContext('2d');
+    const ctx = document.getElementById('scadaPowerChart').getContext('2d');
+    const MAX_DATA_POINTS = 24;
 
-    function createLinearGradient(ctx, topColor, bottomColor) {
-      const grad = ctx.createLinearGradient(0, 0, 0, 240);
-      grad.addColorStop(0, topColor);
-      grad.addColorStop(1, bottomColor);
-      return grad;
-    }
-
-    const voltageChart = new Chart(ctx, {
+    const powerChart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: Array(MAX_POINTS).fill(''),
+        labels: Array(MAX_DATA_POINTS).fill(''),
         datasets: [
           {
-            label: 'Solar Voltage',
-            data: Array(MAX_POINTS).fill(null),
-            borderColor: '#ffc400',
-            backgroundColor: createLinearGradient(ctx, 'rgba(255, 196, 0, 0.25)', 'transparent'),
-            borderWidth: 2.5,
+            label: 'Solar In (W)',
+            data: Array(MAX_DATA_POINTS).fill(8.45),
+            borderColor: '#ffb800',
+            backgroundColor: 'rgba(255, 184, 0, 0.1)',
+            borderWidth: 2,
             tension: 0.35,
-            fill: true,
             pointRadius: 0,
-            pointHoverRadius: 6
+            fill: true
           },
           {
-            label: 'MPPT Bus Voltage',
-            data: Array(MAX_POINTS).fill(null),
-            borderColor: '#00e5ff',
-            backgroundColor: createLinearGradient(ctx, 'rgba(0, 229, 255, 0.22)', 'transparent'),
-            borderWidth: 2.5,
+            label: 'MPPT Out (W)',
+            data: Array(MAX_DATA_POINTS).fill(7.80),
+            borderColor: '#00cdff',
+            backgroundColor: 'rgba(0, 205, 255, 0.08)',
+            borderWidth: 2,
             tension: 0.35,
-            fill: true,
             pointRadius: 0,
-            pointHoverRadius: 6
+            fill: true
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 0 },
-        scales: {
-          x: { display: false },
-          y: {
-            min: 0,
-            max: 24,
-            grid: { color: 'rgba(255, 255, 255, 0.06)' },
-            ticks: {
-              color: '#94a3b8',
-              font: { family: "'JetBrains Mono', monospace", size: 11 },
-              callback: (v) => v + 'V'
-            }
-          }
-        },
+        animation: { duration: 300 },
         plugins: {
           legend: {
+            display: true,
             position: 'top',
             labels: {
-              color: '#e2e8f0',
-              font: { family: "'Inter', sans-serif", size: 12, weight: '600' },
-              boxWidth: 14
+              boxWidth: 10,
+              boxHeight: 10,
+              color: '#9bb4cd',
+              font: { family: "'JetBrains Mono', monospace", size: 10 }
             }
           },
           tooltip: {
+            enabled: true,
             mode: 'index',
             intersect: false,
-            backgroundColor: 'rgba(5, 5, 5, 0.92)',
-            titleColor: '#fff',
-            bodyColor: '#e2e8f0',
-            borderColor: 'rgba(255, 255, 255, 0.15)',
-            borderWidth: 1
+            titleFont: { family: "'JetBrains Mono', monospace" },
+            bodyFont: { family: "'JetBrains Mono', monospace" }
+          }
+        },
+        scales: {
+          x: {
+            display: false,
+            grid: { display: false }
+          },
+          y: {
+            display: true,
+            suggestedMin: 0,
+            suggestedMax: 12,
+            grid: {
+              color: 'rgba(35, 65, 110, 0.25)',
+              drawBorder: false
+            },
+            ticks: {
+              color: '#9bb4cd',
+              font: { family: "'JetBrains Mono', monospace", size: 9 },
+              callback: (val) => val + 'W'
+            }
           }
         }
       }
     });
 
     /* ======================================================================
-       SOCKET.IO WEBSOCKET CLIENT DATA BINDING
+       SOCKET.IO CLIENT INITIALIZATION (Dynamic Host Detection)
        ====================================================================== */
     const socket = io();
 
+    // DOM Elements - Header Badges
     const badgeWs = document.getElementById('badgeWs');
     const badgeWsText = document.getElementById('badgeWsText');
+    const badgeI2cIn = document.getElementById('badgeI2cIn');
+    const badgeI2cInText = document.getElementById('badgeI2cInText');
+    const badgeI2cOut = document.getElementById('badgeI2cOut');
+    const badgeI2cOutText = document.getElementById('badgeI2cOutText');
+    const badgeRelay = document.getElementById('badgeRelay');
+    const badgeRelayText = document.getElementById('badgeRelayText');
+    const badgeState = document.getElementById('badgeState');
+    const badgeStateText = document.getElementById('badgeStateText');
 
+    // DOM Elements - Left Column
+    const valSolarV = document.getElementById('valSolarV');
+    const valSolarA = document.getElementById('valSolarA');
+    const valSolarW = document.getElementById('valSolarW');
+    const solarFloorBadge = document.getElementById('solarFloorBadge');
+    const solarRecoveryText = document.getElementById('solarRecoveryText');
+
+    // DOM Elements - Environmental Correlation (OpenWeatherMap)
+    const valAmbientTemp = document.getElementById('valAmbientTemp');
+    const valCloudCover = document.getElementById('valCloudCover');
+    const valAvailSunW = document.getElementById('valAvailSunW');
+    const valExtractionRatio = document.getElementById('valExtractionRatio');
+    const labelExtractionRatio = document.getElementById('labelExtractionRatio');
+    const barExtractionRatio = document.getElementById('barExtractionRatio');
+    const envDescText = document.getElementById('envDescText');
+    const badgeEnvStatus = document.getElementById('badgeEnvStatus');
+    const envCityBadge = document.getElementById('envCityBadge');
+    const badgeCvStable = document.getElementById('badgeCvStable');
+    const valVoutTarget = document.getElementById('valVoutTarget');
+    const valIoutMax = document.getElementById('valIoutMax');
+    const valEfficiency = document.getElementById('valEfficiency');
+    const labelCvDuty = document.getElementById('labelCvDuty');
+    const barCvDuty = document.getElementById('barCvDuty');
+    const labelCcDuty = document.getElementById('labelCcDuty');
+    const barCcDuty = document.getElementById('barCcDuty');
+    const faultBox = document.getElementById('faultBox');
+    const valFaultReason = document.getElementById('valFaultReason');
+
+    // DOM Elements - Center Column (SVG Topology)
+    const svgSolarV = document.getElementById('svgSolarV');
+    const svgSolarA = document.getElementById('svgSolarA');
+    const svgSolarW = document.getElementById('svgSolarW');
+    const svgDuty = document.getElementById('svgDuty');
+    const svgEff = document.getElementById('svgEff');
+    const svgMpptV = document.getElementById('svgMpptV');
+    const svgMpptA = document.getElementById('svgMpptA');
+    const svgMpptPow = document.getElementById('svgMpptPow');
+    const svgRelayBox = document.getElementById('svgRelayBox');
+    const svgRelayArm = document.getElementById('svgRelayArm');
+    const svgRelayState = document.getElementById('svgRelayState');
+    const svgBattV = document.getElementById('svgBattV');
+    const svgBattSoc = document.getElementById('svgBattSoc');
+    const flowStatusBadge = document.getElementById('flowStatusBadge');
+    const svgFlowLines = [
+      document.getElementById('svgFlow1'),
+      document.getElementById('svgFlow2'),
+      document.getElementById('svgFlow3'),
+      document.getElementById('svgFlow4')
+    ];
+
+    // DOM Elements - Battery Monitor
+    const valBattPackV = document.getElementById('valBattPackV');
+    const valBattSoc = document.getElementById('valBattSoc');
+    const valCellDelta = document.getElementById('valCellDelta');
+    const valCell1 = document.getElementById('valCell1');
+    const valCell2 = document.getElementById('valCell2');
+    const valCell3 = document.getElementById('valCell3');
+    const valCell4 = document.getElementById('valCell4');
+    const barCell1 = document.getElementById('barCell1');
+    const barCell2 = document.getElementById('barCell2');
+    const barCell3 = document.getElementById('barCell3');
+    const barCell4 = document.getElementById('barCell4');
+
+    // DOM Elements - Right Column
+    const badgePzem = document.getElementById('badgePzem');
+    const valAcV = document.getElementById('valAcV');
+    const valAcA = document.getElementById('valAcA');
+    const valAcW = document.getElementById('valAcW');
+    const valAcFreq = document.getElementById('valAcFreq');
+    const valAcPf = document.getElementById('valAcPf');
+    const valAcKwh = document.getElementById('valAcKwh');
+    const blockRelay1 = document.getElementById('blockRelay1');
+    const badgeRelay1 = document.getElementById('badgeRelay1');
+    const blockRelay2 = document.getElementById('blockRelay2');
+    const badgeRelay2 = document.getElementById('badgeRelay2');
+    const blockRelay3 = document.getElementById('blockRelay3');
+    const badgeRelay3 = document.getElementById('badgeRelay3');
+    const valTempC = document.getElementById('valTempC');
+    const valSavings = document.getElementById('valSavings');
+    const footerTimestamp = document.getElementById('footerTimestamp');
+
+    // WebSocket connection event listeners
     socket.on('connect', () => {
-      badgeWs.className = 'status-badge badge-online';
-      badgeWsText.innerText = 'Online';
+      badgeWs.className = 'scada-badge badge-green';
+      badgeWsText.innerText = 'WS: ONLINE';
     });
 
     socket.on('disconnect', () => {
-      badgeWs.className = 'status-badge';
-      badgeWs.style.borderColor = 'rgba(239, 68, 68, 0.5)';
-      badgeWs.style.color = 'var(--rose)';
-      badgeWsText.innerText = 'Offline';
+      badgeWs.className = 'scada-badge badge-red';
+      badgeWsText.innerText = 'WS: OFFLINE';
     });
 
-    function processTelemetryUpdate(data) {
-      if (!data) return;
-      const d = data;
+    /**
+     * Parse and update dashboard state safely.
+     * Strictly parses every numeric field with Number() or parseFloat()
+     * to protect against undefined or null runtime errors.
+     */
+    function processTelemetryUpdate(raw) {
+      if (!raw) return;
 
-      // ---------------- Quick Badges ----------------
-      const inOk = Boolean(d.ina_in_ok);
-      const outOk = Boolean(d.ina_out_ok);
-      const badgeSensors = document.getElementById('badgeSensors');
-      badgeSensors.innerHTML = `<span>${inOk ? '0x40 OK' : '0x40 ERR'}</span> · <span>${outOk ? '0x41 OK' : '0x41 ERR'}</span>`;
-      badgeSensors.className = (inOk && outOk) ? 'status-badge badge-cyan' : 'status-badge';
-      if (!inOk || !outOk) badgeSensors.style.color = 'var(--rose)';
-
-      const badgeBattRelay = document.getElementById('badgeBattRelay');
-      if (d.batt_relay_connected) {
-        badgeBattRelay.innerText = 'Battery Relay: Connected';
-        badgeBattRelay.className = 'status-badge badge-cyan';
-      } else {
-        badgeBattRelay.innerText = 'Battery Relay: Isolated';
-        badgeBattRelay.className = 'status-badge';
-        badgeBattRelay.style.color = 'var(--rose)';
-      }
-
-      const mpptState = String(d.mppt_state || 'TRACKING');
-      const badgeMppt = document.getElementById('badgeMpptState');
-      badgeMppt.innerText = `MPPT: ${mpptState}`;
-
-      // ---------------- Cascading Topology: Massive Adjacent Typography & Components ----------------
-      document.getElementById('svgSolarV').textContent = safeNum(d.solar_v).toFixed(2) + ' V';
-      document.getElementById('svgSolarA').textContent = safeNum(d.solar_a).toFixed(2) + ' A';
-      document.getElementById('svgSolarW').textContent = safeNum(d.solar_w).toFixed(2) + ' W';
-
-      const cvD = Math.round(safeNum(d.cv_duty));
-      const ccD = Math.round(safeNum(d.cc_duty));
-      document.getElementById('svgBuckDuties').textContent = `CV:${cvD} · CC:${ccD}`;
-      document.getElementById('svgBuckEff').textContent = safeNum(d.efficiency).toFixed(1) + '% EFF';
-      document.getElementById('svgMpptModeTag').textContent = mpptState;
-
-      document.getElementById('svgMpptV').textContent = safeNum(d.mppt_v).toFixed(2) + ' V';
-      document.getElementById('svgMpptA').textContent = safeNum(d.mppt_a).toFixed(2) + ' A';
-      document.getElementById('svgMpptW').textContent = safeNum(d.mppt_w).toFixed(2) + ' W';
-
-      const soc = Math.max(0, Math.min(100, Math.round(safeNum(d.batt_soc))));
-      document.getElementById('svgBattV').textContent = safeNum(d.batt_pack_v).toFixed(2) + ' V';
-      document.getElementById('svgBattSoc').textContent = soc + '%';
-
-      // Switch Contactor Arm Physical Contact Animation
-      const svgContactBar = document.getElementById('svgContactBar');
-      const svgRelayStatusText = document.getElementById('svgRelayStatusText');
-      const topoStateTag = document.getElementById('topoStateTag');
-
-      // Thick Directional Energy Pulses
-      const flowSolarBuck = document.getElementById('flowSolarBuck');
-      const flowBuckMppt = document.getElementById('flowBuckMppt');
-      const flowMpptRelay = document.getElementById('flowMpptRelay');
-      const flowRelayBatt = document.getElementById('flowRelayBatt');
-
-      const isCharging = (d.solar_w > 0.5) && (mpptState !== 'FAULT');
-
-      if (d.batt_relay_connected) {
-        svgContactBar.setAttribute('y2', '25');
-        svgContactBar.setAttribute('stroke', '#00e5ff');
-        svgRelayStatusText.textContent = 'CLOSED';
-        svgRelayStatusText.style.color = 'var(--cyan)';
-        topoStateTag.textContent = isCharging ? 'SOLAR CHARGING ACTIVE' : 'BATTERY DISCHARGING';
-        topoStateTag.style.color = isCharging ? 'var(--gold)' : 'var(--cyan)';
-
-        // Directional Energy Pulses
-        if (isCharging) {
-          flowSolarBuck.className = 'pulse-gold-stream';
-          flowBuckMppt.className = 'pulse-cyan-stream';
-          flowMpptRelay.className = 'pulse-cyan-stream';
-          flowRelayBatt.className = 'pulse-green-stream';
-        } else {
-          flowSolarBuck.className = '';
-          flowBuckMppt.className = 'pulse-cyan-stream';
-          flowMpptRelay.className = 'pulse-cyan-stream';
-          flowRelayBatt.className = 'pulse-green-stream';
+      let d = raw;
+      if (typeof d === 'string') {
+        try {
+          d = JSON.parse(d);
+        } catch (e) {
+          console.error('Failed to parse telemetry update:', e);
+          return;
         }
+      }
+
+      // Safe numeric parsing
+      const solar_v = Number(parseFloat(d.solar_v ?? 0).toFixed(2));
+      const solar_a = Number(parseFloat(d.solar_a ?? 0).toFixed(2));
+      const solar_w = Number(parseFloat(d.solar_w ?? (solar_v * solar_a)).toFixed(2));
+
+      const mppt_v = Number(parseFloat(d.mppt_v ?? 0).toFixed(2));
+      const mppt_a = Number(parseFloat(d.mppt_a ?? 0).toFixed(2));
+      const mppt_w = Number(parseFloat(d.mppt_w ?? (mppt_v * mppt_a)).toFixed(2));
+
+      const efficiency = Number(parseFloat(d.efficiency ?? 0).toFixed(1));
+      const cv_duty = Math.min(1023, Math.max(0, parseInt(d.cv_duty ?? 0, 10)));
+      const cc_duty = Math.min(1023, Math.max(0, parseInt(d.cc_duty ?? 0, 10)));
+      const cv_stable = Boolean(d.cv_stable);
+
+      const vout_target = Number(parseFloat(d.vout_target ?? 12.60).toFixed(2));
+      const iout_max = Number(parseFloat(d.iout_max ?? 0.60).toFixed(2));
+
+      const batt_pack_v = Number(parseFloat(d.batt_pack_v ?? 0).toFixed(2));
+      const batt_soc = Math.min(100, Math.max(0, parseInt(d.batt_soc ?? 0, 10)));
+
+      // 1S-4S Cell voltages
+      const cell_v = Array.isArray(d.cell_v) ? d.cell_v : [0, 0, 0, 0];
+      const c1 = Number(parseFloat(cell_v[0] ?? 0).toFixed(2));
+      const c2 = Number(parseFloat(cell_v[1] ?? 0).toFixed(2));
+      const c3 = Number(parseFloat(cell_v[2] ?? 0).toFixed(2));
+      const c4 = Number(parseFloat(cell_v[3] ?? 0).toFixed(2));
+
+      const ac_v = Number(parseFloat(d.ac_v ?? 0).toFixed(1));
+      const ac_a = Number(parseFloat(d.ac_a ?? 0).toFixed(2));
+      const ac_w = Number(parseFloat(d.ac_w ?? 0).toFixed(1));
+      const ac_freq = Number(parseFloat(d.ac_freq ?? 50.0).toFixed(1));
+      const ac_pf = Number(parseFloat(d.ac_pf ?? 0.98).toFixed(2));
+      const ac_kwh = Number(parseFloat(d.ac_kwh ?? 0).toFixed(2));
+
+      const mppt_state = String(d.mppt_state || 'TRACKING');
+      const fault_reason = String(d.fault_reason || 'NONE');
+      const batt_relay_connected = Boolean(d.batt_relay_connected);
+      const ina_in_ok = Boolean(d.ina_in_ok);
+      const ina_out_ok = Boolean(d.ina_out_ok);
+      const pzem_online = Boolean(d.pzem_online);
+
+      const relay_1_low = Boolean(d.relay_1_low);
+      const relay_2_med = Boolean(d.relay_2_med);
+      const relay_3_high = Boolean(d.relay_3_high);
+
+      const est_temp_c = Number(parseFloat(d.est_temp_c ?? 28.5).toFixed(1));
+      const total_savings = Number(parseFloat(d.total_savings ?? (ac_kwh * 8.0)).toFixed(2));
+
+      // --------------------------------------------------------------------
+      // UPDATE HEADER BADGES
+      // --------------------------------------------------------------------
+      // I2C Sensors
+      if (ina_in_ok) {
+        badgeI2cIn.className = 'scada-badge badge-green';
+        badgeI2cInText.innerText = 'IN [0x40: OK]';
       } else {
-        svgContactBar.setAttribute('y2', '12'); // Swung open
-        svgContactBar.setAttribute('stroke', '#ef4444');
-        svgRelayStatusText.textContent = 'OPEN';
-        svgRelayStatusText.style.color = 'var(--rose)';
-        topoStateTag.textContent = 'CONTACTOR ISOLATED';
-        topoStateTag.style.color = 'var(--rose)';
-
-        flowMpptRelay.className = '';
-        flowRelayBatt.className = '';
+        badgeI2cIn.className = 'scada-badge badge-red';
+        badgeI2cInText.innerText = 'IN [0x40: ERR]';
       }
 
-      // ---------------- Executive Overview Sub-Panel (Directly Below Topology) ----------------
-      document.getElementById('ovSolarW').innerText = safeNum(d.solar_w).toFixed(2);
-      document.getElementById('ovSolarV').innerText = safeNum(d.solar_v).toFixed(2);
-      document.getElementById('ovSolarA').innerText = safeNum(d.solar_a).toFixed(2);
-
-      document.getElementById('ovMpptW').innerText = safeNum(d.mppt_w).toFixed(2);
-      document.getElementById('ovMpptV').innerText = safeNum(d.mppt_v).toFixed(2);
-      document.getElementById('ovMpptEff').innerText = safeNum(d.efficiency).toFixed(1);
-
-      const elOvAcW = document.getElementById('ovAcW');
-      if (elOvAcW) {
-        elOvAcW.innerText = safeNum(d.ac_w).toFixed(1);
-      }
-      document.getElementById('ovAcV').innerText = safeNum(d.ac_v).toFixed(1);
-      document.getElementById('ovAcA').innerText = safeNum(d.ac_a).toFixed(2);
-
-      document.getElementById('ovBattSoc').innerText = soc;
-      document.getElementById('ovSocBar').style.width = soc + '%';
-      document.getElementById('ovPackV').innerText = safeNum(d.batt_pack_v).toFixed(2) + ' V';
-
-      // Ensure IDs match the ones created in Task 1
-      if (data.ac_load_w !== undefined) {
-        document.getElementById('ui-ac-load').innerText = data.ac_load_w.toFixed(1) + ' W';
-      }
-      if (data.est_temp_c !== undefined) {
-        document.getElementById('ui-temp').innerText = data.est_temp_c.toFixed(1) + ' °C';
-      }
-      if (data.total_savings !== undefined) {
-        // Format as Indian Rupees (₹) with 4 decimal places for fast ticking effect
-        document.getElementById('ui-savings').innerText = '₹ ' + data.total_savings.toFixed(4);
+      if (ina_out_ok) {
+        badgeI2cOut.className = 'scada-badge badge-green';
+        badgeI2cOutText.innerText = 'OUT [0x41: OK]';
+      } else {
+        badgeI2cOut.className = 'scada-badge badge-red';
+        badgeI2cOutText.innerText = 'OUT [0x41: ERR]';
       }
 
-      // ---------------- Section 3: Generation & Control Details ----------------
-      document.getElementById('solarV').innerText = safeNum(d.solar_v).toFixed(2);
-      document.getElementById('solarA').innerText = safeNum(d.solar_a).toFixed(2);
-      document.getElementById('solarW').innerText = safeNum(d.solar_w).toFixed(2);
+      // Battery Relay Badge
+      if (batt_relay_connected) {
+        badgeRelay.className = 'scada-badge badge-green';
+        badgeRelayText.innerText = 'BATT: ON (LOW)';
+      } else {
+        badgeRelay.className = 'scada-badge badge-red';
+        badgeRelayText.innerText = 'BATT: OFF (ISOLATED)';
+      }
 
-      const solarSensorTag = document.getElementById('solarSensorTag');
-      solarSensorTag.innerText = inOk ? '0x40 OK' : '0x40 ERROR';
-      solarSensorTag.style.color = inOk ? 'var(--cyan)' : 'var(--rose)';
+      // Active Controller State Badge
+      badgeStateText.innerText = mppt_state;
+      if (mppt_state === 'FAULT') {
+        badgeState.className = 'scada-badge badge-red';
+      } else if (mppt_state === 'TRACKING') {
+        badgeState.className = 'scada-badge badge-green';
+      } else if (mppt_state === 'CV_HOLD') {
+        badgeState.className = 'scada-badge badge-cyan';
+      } else if (mppt_state === 'CURR_LIM') {
+        badgeState.className = 'scada-badge badge-amber';
+      } else {
+        badgeState.className = 'scada-badge badge-blue';
+      }
 
-      document.getElementById('voutTarget').innerHTML = safeNum(d.vout_target).toFixed(2) + ' <span class="stat-box-unit">V</span>';
-      document.getElementById('ioutMax').innerHTML = safeNum(d.iout_max).toFixed(2) + ' <span class="stat-box-unit">A</span>';
-      document.getElementById('buckEff').innerText = safeNum(d.efficiency).toFixed(1);
+      // --------------------------------------------------------------------
+      // LEFT COLUMN: SOLAR INPUT & CV/CC BUCK
+      // --------------------------------------------------------------------
+      valSolarV.innerText = solar_v.toFixed(2);
+      valSolarA.innerText = solar_a.toFixed(2);
+      valSolarW.innerText = solar_w.toFixed(2);
 
-      const cvStableTag = document.getElementById('cvStableTag');
-      cvStableTag.innerText = d.cv_stable ? 'REGULATED' : 'HUNTING';
-      cvStableTag.style.color = d.cv_stable ? 'var(--cyan)' : 'var(--gold)';
+      if (solar_v < 11.0) {
+        solarFloorBadge.innerText = '< 11.0V UVLO';
+        solarFloorBadge.style.color = 'var(--alert-red)';
+        solarFloorBadge.style.borderColor = 'rgba(215, 45, 45, 0.4)';
+        solarRecoveryText.innerText = 'Under Floor (Tripped)';
+        solarRecoveryText.style.color = 'var(--alert-red)';
+      } else if (solar_v >= 13.0) {
+        solarFloorBadge.innerText = '> 13.0V RECOVERED';
+        solarFloorBadge.style.color = 'var(--status-green)';
+        solarFloorBadge.style.borderColor = 'rgba(0, 230, 110, 0.4)';
+        solarRecoveryText.innerText = 'Nominal (> 13.0V Ready)';
+        solarRecoveryText.style.color = 'var(--status-green)';
+      } else {
+        solarFloorBadge.innerText = '> 11.0V Floor OK';
+        solarFloorBadge.style.color = 'var(--solar-amber)';
+        solarFloorBadge.style.borderColor = 'rgba(255, 184, 0, 0.4)';
+        solarRecoveryText.innerText = 'Operational Band';
+        solarRecoveryText.style.color = 'var(--solar-amber)';
+      }
 
-      const cvPct = ((cvD / 1023) * 100).toFixed(1);
-      const ccPct = ((ccD / 1023) * 100).toFixed(1);
+      // --------------------------------------------------------------------
+      // ENVIRONMENTAL CORRELATION (OpenWeatherMap + 10W Panel Extraction)
+      // --------------------------------------------------------------------
+      const weather = (d.weather && typeof d.weather === 'object') ? d.weather : {};
+      const ambientTemp = Number(parseFloat(weather.temp ?? 22.8).toFixed(1));
+      const cloudCover = Math.min(100, Math.max(0, parseInt(weather.clouds ?? 0, 10)));
+      const weatherDesc = String(weather.description || 'Clear sky');
+      const weatherCity = String(weather.city || 'Gwalior');
 
-      // Update both embedded Buck sliders and detailed section sliders
-      document.getElementById('cvDutyReadout').innerText = `${cvD} / 1023 (${cvPct}%)`;
-      document.getElementById('cvDutyBar').style.width = cvPct + '%';
-      document.getElementById('ccDutyReadout').innerText = `${ccD} / 1023 (${ccPct}%)`;
-      document.getElementById('ccDutyBar').style.width = ccPct + '%';
+      // 10W Shridhar Energy PV Panel (Voc: 21.6V, Vmp: 17.5V, Imp: 0.57A, Pmax: 10.0W)
+      // Mathematical factor for cloud cover: direct beam attenuated with 18% diffuse insolation floor
+      const PANEL_MAX_RATING_W = 10.0;
+      const cloudAttenuation = (cloudCover / 100.0) * 0.72;
+      const irradianceFactor = Math.max(0.18, 1.0 - cloudAttenuation);
+      const availSunW = Number((PANEL_MAX_RATING_W * irradianceFactor).toFixed(2));
 
-      const topoCvReadout = document.getElementById('topoCvDutyReadout');
-      if (topoCvReadout) topoCvReadout.innerText = `${cvD} / 1023 (${cvPct}%)`;
-      const topoCvBar = document.getElementById('topoCvDutyBar');
-      if (topoCvBar) topoCvBar.style.width = cvPct + '%';
-      const topoCcReadout = document.getElementById('topoCcDutyReadout');
-      if (topoCcReadout) topoCcReadout.innerText = `${ccD} / 1023 (${ccPct}%)`;
-      const topoCcBar = document.getElementById('topoCcDutyBar');
-      if (topoCcBar) topoCcBar.style.width = ccPct + '%';
+      // Calculate Efficiency Ratio: Compare actual solar_w against live available solar capacity
+      let extractionRatio = availSunW > 0 ? (solar_w / availSunW) * 100 : 0;
+      if (extractionRatio > 100) extractionRatio = 100;
+      const extractionRatioClean = Number(extractionRatio.toFixed(1));
 
-      // ---------------- Section 4: Battery Health (ADC1 Cell Tap Monitor) ----------------
-      document.getElementById('battPackV').innerText = safeNum(d.batt_pack_v).toFixed(2);
-      document.getElementById('battSocPct').innerText = soc;
+      if (valAmbientTemp) valAmbientTemp.innerText = ambientTemp.toFixed(1);
+      if (valCloudCover) valCloudCover.innerText = cloudCover;
+      if (valAvailSunW) valAvailSunW.innerText = availSunW.toFixed(2);
+      if (valExtractionRatio) valExtractionRatio.innerText = extractionRatioClean.toFixed(1);
 
-      const cellsConfig = safeNum(d.batt_cells_config, 3);
-      document.getElementById('battConfigText').innerText = `${cellsConfig}S Li-ion`;
-
-      const cells = Array.isArray(d.cell_v) ? d.cell_v : [];
-      const cellsAvailable = Boolean(d.cells_available);
-
-      let activeVoltages = [];
-      for (let i = 0; i < 4; i++) {
-        const val = safeNum(cells[i], 0);
-        const card = document.getElementById(`cellCard${i}`);
-        const valEl = document.getElementById(`cellVal${i}`);
-        const barEl = document.getElementById(`cellBar${i}`);
-        const statusEl = document.getElementById(`cellStatus${i}`);
-        const pctEl = document.getElementById(`cellPct${i}`);
-
-        if (!cellsAvailable || val <= 0.05) {
-          card.className = 'cell-large-card dimmed';
-          valEl.innerText = 'N/A';
-          if (barEl) barEl.style.width = '0%';
-          if (statusEl) {
-            statusEl.innerText = 'N/A';
-            statusEl.style.background = 'rgba(255,255,255,0.06)';
-            statusEl.style.color = 'var(--text-muted)';
+      if (labelExtractionRatio) {
+        labelExtractionRatio.innerText = `${extractionRatioClean.toFixed(1)}% (${solar_w.toFixed(2)}W / ${availSunW.toFixed(2)}W)`;
+      }
+      if (barExtractionRatio) {
+        barExtractionRatio.style.width = `${extractionRatioClean}%`;
+        if (extractionRatioClean >= 80) {
+          barExtractionRatio.className = 'progress-fill fill-green';
+          if (valExtractionRatio) valExtractionRatio.className = 'metric-value val-green';
+          if (badgeEnvStatus) {
+            badgeEnvStatus.innerText = 'OPTIMAL EXTRACTION (MPPT PEAK)';
+            badgeEnvStatus.style.color = 'var(--status-green)';
           }
-          if (pctEl) pctEl.innerText = '—';
+        } else if (extractionRatioClean >= 50) {
+          barExtractionRatio.className = 'progress-fill fill-cyan';
+          if (valExtractionRatio) valExtractionRatio.className = 'metric-value val-cyan';
+          if (badgeEnvStatus) {
+            badgeEnvStatus.innerText = 'NORMAL HARVEST (PARTIAL)';
+            badgeEnvStatus.style.color = 'var(--mppt-cyan)';
+          }
         } else {
-          activeVoltages.push(val);
-          card.className = 'cell-large-card active';
-          valEl.innerText = val.toFixed(2);
-
-          const cellPct = Math.max(0, Math.min(100, Math.round(((val - 3.0) / (4.2 - 3.0)) * 100)));
-          if (barEl) barEl.style.width = cellPct + '%';
-          if (pctEl) pctEl.innerText = cellPct + '%';
-          if (statusEl) {
-            statusEl.innerText = 'Balanced';
-            statusEl.style.background = 'var(--cyan-dim)';
-            statusEl.style.color = 'var(--cyan)';
+          barExtractionRatio.className = 'progress-fill fill-amber';
+          if (valExtractionRatio) valExtractionRatio.className = 'metric-value val-amber';
+          if (badgeEnvStatus) {
+            badgeEnvStatus.innerText = 'DIFFUSE / LOW INSOLATION';
+            badgeEnvStatus.style.color = 'var(--solar-amber)';
           }
         }
       }
 
-      // Compute Delta
-      if (activeVoltages.length > 1) {
-        const maxV = Math.max(...activeVoltages);
-        const minV = Math.min(...activeVoltages);
-        const delta = (maxV - minV).toFixed(2);
-        document.getElementById('cellDeltaText').innerText = `Δ ${delta} V`;
-      }
+      if (envDescText) envDescText.innerText = `Live: ${weatherDesc} • OpenWeatherMap API`;
+      if (envCityBadge) envCityBadge.innerText = `${weatherCity} (26.22°N, 78.18°E)`;
 
-      // ---------------- Section 5: AC Telemetry & Priority Loads ----------------
-      document.getElementById('acV').innerText = safeNum(d.ac_v).toFixed(1);
-      document.getElementById('acA').innerText = safeNum(d.ac_a).toFixed(2);
-      document.getElementById('acW').innerText = safeNum(d.ac_w).toFixed(1);
-      document.getElementById('acFreq').innerText = safeNum(d.ac_freq).toFixed(1);
-      document.getElementById('acPf').innerText = safeNum(d.ac_pf).toFixed(2);
-      document.getElementById('acKwh').innerText = safeNum(d.ac_kwh).toFixed(2);
+      // CV/CC Controls
+      valVoutTarget.innerText = vout_target.toFixed(2);
+      valIoutMax.innerText = iout_max.toFixed(2);
+      valEfficiency.innerText = efficiency.toFixed(1);
 
-      const pzemStatusTag = document.getElementById('pzemStatusTag');
-      if (d.pzem_online) {
-        pzemStatusTag.innerText = 'UART1 ONLINE';
-        pzemStatusTag.style.color = 'var(--cyan)';
+      if (cv_stable) {
+        badgeCvStable.innerText = '±50mV / 300ms [STABLE]';
+        badgeCvStable.style.color = 'var(--status-green)';
+        badgeCvStable.style.borderColor = 'rgba(0, 230, 110, 0.4)';
       } else {
-        pzemStatusTag.innerText = 'UART1 OFFLINE';
-        pzemStatusTag.style.color = 'var(--rose)';
+        badgeCvStable.innerText = '±50mV / 300ms [RAMPING]';
+        badgeCvStable.style.color = 'var(--solar-amber)';
+        badgeCvStable.style.borderColor = 'rgba(255, 184, 0, 0.4)';
       }
 
-      function updateRelayRow(rowId, descId, isActive, activeText, inactiveText) {
-        const row = document.getElementById(rowId);
-        const desc = document.getElementById(descId);
-        if (isActive) {
-          row.classList.add('energized');
-          desc.innerText = activeText;
-        } else {
-          row.classList.remove('energized');
-          desc.innerText = inactiveText;
-        }
-      }
+      // Progress bars for CV and CC Duty (0-1023)
+      const cvPct = ((cv_duty / 1023) * 100).toFixed(1);
+      const ccPct = ((cc_duty / 1023) * 100).toFixed(1);
 
-      updateRelayRow('rowRelay1', 'descRelay1', d.relay_1_low, 'LOW PRIORITY · ACTIVE', 'LOW PRIORITY · SHED DUE TO CURRENT LIMIT');
-      updateRelayRow('rowRelay2', 'descRelay2', d.relay_2_med, 'MEDIUM PRIORITY · ACTIVE', 'MEDIUM PRIORITY · DISENGAGED');
-      updateRelayRow('rowRelay3', 'descRelay3', d.relay_3_high, 'HIGH PRIORITY · ALWAYS MAINTAINED', 'HIGH PRIORITY · DISENGAGED');
+      labelCvDuty.innerText = `${cv_duty} / 1023 (${cvPct}%)`;
+      barCvDuty.style.width = `${cvPct}%`;
 
-      // ---------------- Section 6: Analytics & Protection ----------------
-      const chartData = voltageChart.data;
-      chartData.labels.push('');
-      chartData.datasets[0].data.push(safeNum(d.solar_v));
-      chartData.datasets[1].data.push(safeNum(d.mppt_v));
+      labelCcDuty.innerText = `${cc_duty} / 1023 (${ccPct}%)`;
+      barCcDuty.style.width = `${ccPct}%`;
 
-      if (chartData.labels.length > MAX_POINTS) {
-        chartData.labels.shift();
-        chartData.datasets[0].data.shift();
-        chartData.datasets[1].data.shift();
-      }
-      voltageChart.update('none');
-
-      // Protection Supervisor Fault Reason
-      const faultReason = String(d.fault_reason || 'NONE');
-      const faultBanner = document.getElementById('faultBanner');
-      const faultReasonText = document.getElementById('faultReasonText');
-      const faultBannerDot = document.getElementById('faultBannerDot');
-
-      if (faultReason !== 'NONE') {
-        faultBanner.className = 'fault-alert-banner tripped';
-        faultReasonText.innerText = `ALERT: ${faultReason}`;
-        faultBannerDot.style.background = 'var(--rose)';
+      // Fault indicator
+      valFaultReason.innerText = fault_reason;
+      if (fault_reason !== 'NONE') {
+        faultBox.className = 'fault-indicator active-fault';
       } else {
-        faultBanner.className = 'fault-alert-banner';
-        faultReasonText.innerText = 'NONE (ALL CLEAR)';
-        faultBannerDot.style.background = 'var(--emerald)';
+        faultBox.className = 'fault-indicator';
       }
 
-      // TASK 4: Real-time Value Pulse Transition on Telemetry Ingestion
-      const pulseIds = [
-        'svgSolarV', 'svgSolarA', 'svgSolarW',
-        'svgBuckDuties', 'svgBuckEff',
-        'svgMpptV', 'svgMpptA', 'svgMpptW',
-        'svgBattV', 'svgBattSoc',
-        'ovSolarW', 'ovSolarV', 'ovSolarA',
-        'ovMpptW', 'ovMpptV', 'ovMpptEff',
-        'ovAcV', 'ovAcA',
-        'ui-ac-load', 'ui-savings', 'ovBattSoc', 'ovPackV',
-        'solarV', 'solarA', 'solarW',
-        'acV', 'acA', 'acW',
-        'battPackV', 'battSocPct',
-        'ui-temp'
-      ];
-      for (let i = 0; i < pulseIds.length; i++) {
-        const el = document.getElementById(pulseIds[i]);
-        if (el) {
-          el.classList.remove('value-pulse');
-          void el.offsetWidth;
-          el.classList.add('value-pulse');
-        }
+      // --------------------------------------------------------------------
+      // CENTER COLUMN: SVG HARDWARE TOPOLOGY
+      // --------------------------------------------------------------------
+      svgSolarV.textContent = `${solar_v.toFixed(2)} V`;
+      svgSolarA.textContent = `${solar_a.toFixed(2)} A`;
+      svgSolarW.textContent = `${solar_w.toFixed(2)} W`;
+
+      svgDuty.textContent = `CV: ${cv_duty} | CC: ${cc_duty}`;
+      svgEff.textContent = `EFF: ${efficiency.toFixed(1)}%`;
+
+      svgMpptV.textContent = `${mppt_v.toFixed(2)} V`;
+      svgMpptA.textContent = `${mppt_a.toFixed(2)} A`;
+      svgMpptPow.textContent = `${mppt_w.toFixed(2)} W`;
+
+      svgBattV.textContent = `${batt_pack_v.toFixed(2)} V`;
+      svgBattSoc.textContent = `${batt_soc}% SOC`;
+
+      // Relay State in SVG
+      if (batt_relay_connected) {
+        svgRelayBox.setAttribute('stroke', '#00e66e');
+        svgRelayArm.setAttribute('x1', '25');
+        svgRelayArm.setAttribute('y1', '65');
+        svgRelayArm.setAttribute('x2', '55');
+        svgRelayArm.setAttribute('y2', '65');
+        svgRelayArm.setAttribute('stroke', '#00e66e');
+        svgRelayState.textContent = 'CLOSED';
+        svgRelayState.setAttribute('fill', '#00e66e');
+      } else {
+        svgRelayBox.setAttribute('stroke', '#d72d2d');
+        svgRelayArm.setAttribute('x1', '25');
+        svgRelayArm.setAttribute('y1', '65');
+        svgRelayArm.setAttribute('x2', '52');
+        svgRelayArm.setAttribute('y2', '50'); // Open arm
+        svgRelayArm.setAttribute('stroke', '#d72d2d');
+        svgRelayState.textContent = 'OPEN';
+        svgRelayState.setAttribute('fill', '#d72d2d');
       }
-    }
 
-    socket.on('browser_update', processTelemetryUpdate);
-    socket.on('telemetry', processTelemetryUpdate);
-    socket.on('esp32_data', processTelemetryUpdate);
-
-    /* ======================================================================
-       TASK 2: SAFE LIGHT / DARK THEME TOGGLE CONTROLLER
-       ====================================================================== */
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    const themeToggleIcon = document.getElementById('themeToggleIcon');
-
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener('click', () => {
-        const isLight = document.body.getAttribute('data-theme') === 'light';
-        if (isLight) {
-          document.body.removeAttribute('data-theme');
-          if (themeToggleIcon) themeToggleIcon.textContent = '☀️';
-          if (typeof voltageChart !== 'undefined') {
-            voltageChart.options.scales.y.grid.color = 'rgba(255, 255, 255, 0.06)';
-            voltageChart.options.scales.y.ticks.color = '#94a3b8';
-            voltageChart.options.plugins.legend.labels.color = '#e2e8f0';
-            voltageChart.update();
-          }
-        } else {
-          document.body.setAttribute('data-theme', 'light');
-          if (themeToggleIcon) themeToggleIcon.textContent = '🌙';
-          if (typeof voltageChart !== 'undefined') {
-            voltageChart.options.scales.y.grid.color = 'rgba(0, 0, 0, 0.08)';
-            voltageChart.options.scales.y.ticks.color = '#64748b';
-            voltageChart.options.plugins.legend.labels.color = '#1a1a1a';
-            voltageChart.update();
+      // Animate or halt SVG flow lines based on state
+      const isFlowActive = (mppt_state === 'TRACKING' || mppt_state === 'CV_HOLD' || mppt_state === 'CURR_LIM');
+      svgFlowLines.forEach((line) => {
+        if (line) {
+          if (isFlowActive) {
+            line.classList.remove('flow-line-stopped');
+            line.classList.add('flow-line-active');
+          } else {
+            line.classList.remove('flow-line-active');
+            line.classList.add('flow-line-stopped');
           }
         }
       });
-    }
 
-    /* ======================================================================
-       TASK 3: CYBERNETIC UI AUDIO FEEDBACK VIA WEB AUDIO API (NO ASSETS)
-       ====================================================================== */
-    let audioCtx = null;
-    function playCyberTick() {
-      try {
-        if (!audioCtx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) audioCtx = new AudioContext();
-        }
-        if (!audioCtx) return;
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(1400, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(2400, audioCtx.currentTime + 0.016);
-        gain.gain.setValueAtTime(0.012, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.018);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.02);
-      } catch (err) {
-        // Fallback silently if audio context restricted by user agent policy
+      if (isFlowActive) {
+        flowStatusBadge.innerText = 'ACTIVE STREAM';
+        flowStatusBadge.style.color = 'var(--status-green)';
+        flowStatusBadge.style.borderColor = 'rgba(0, 230, 110, 0.4)';
+      } else {
+        flowStatusBadge.innerText = mppt_state;
+        flowStatusBadge.style.color = 'var(--text-muted)';
+        flowStatusBadge.style.borderColor = 'var(--border-subtle)';
       }
+
+      // --------------------------------------------------------------------
+      // BATTERY MONITOR & 1S-4S CELLS
+      // --------------------------------------------------------------------
+      valBattPackV.innerText = batt_pack_v.toFixed(2);
+      valBattSoc.innerText = batt_soc;
+
+      // Delta calculation between active 3S cells
+      const activeCells = [c1, c2, c3].filter(v => v > 0);
+      let deltaV = 0;
+      if (activeCells.length > 1) {
+        deltaV = Math.max(...activeCells) - Math.min(...activeCells);
+      }
+      valCellDelta.innerText = deltaV.toFixed(2);
+
+      // Cell voltage bars (Range approx 3.0V to 4.25V)
+      function calcCellPct(v) {
+        if (v <= 0) return 0;
+        return Math.max(0, Math.min(100, Math.round(((v - 3.0) / 1.25) * 100)));
+      }
+
+      valCell1.innerText = `${c1.toFixed(2)} V`;
+      barCell1.style.width = `${calcCellPct(c1)}%`;
+
+      valCell2.innerText = `${c2.toFixed(2)} V`;
+      barCell2.style.width = `${calcCellPct(c2)}%`;
+
+      valCell3.innerText = `${c3.toFixed(2)} V`;
+      barCell3.style.width = `${calcCellPct(c3)}%`;
+
+      valCell4.innerText = `${c4.toFixed(2)} V`;
+      barCell4.style.width = `${calcCellPct(c4)}%`;
+
+      // --------------------------------------------------------------------
+      // RIGHT COLUMN: AC MICROGRID (PZEM-004T)
+      // --------------------------------------------------------------------
+      if (pzem_online) {
+        badgePzem.innerText = 'ONLINE';
+        badgePzem.style.color = 'var(--status-green)';
+        badgePzem.style.borderColor = 'rgba(0, 230, 110, 0.4)';
+      } else {
+        badgePzem.innerText = 'OFFLINE';
+        badgePzem.style.color = 'var(--alert-red)';
+        badgePzem.style.borderColor = 'rgba(215, 45, 45, 0.4)';
+      }
+
+      valAcV.innerText = ac_v.toFixed(1);
+      valAcA.innerText = ac_a.toFixed(2);
+      valAcW.innerText = ac_w.toFixed(1);
+      valAcFreq.innerText = ac_freq.toFixed(1);
+      valAcPf.innerText = ac_pf.toFixed(2);
+      valAcKwh.innerText = ac_kwh.toFixed(2);
+
+      valTempC.innerText = `${est_temp_c.toFixed(1)} °C`;
+      valSavings.innerText = `₹ ${total_savings.toFixed(2)}`;
+
+      // --------------------------------------------------------------------
+      // PRIORITY LOAD SHEDDING BLOCKS
+      // --------------------------------------------------------------------
+      function updateShedBlock(block, badge, state) {
+        if (state) {
+          block.className = 'shed-block shed-block-active';
+          badge.className = 'shed-state-badge state-engaged';
+          badge.innerText = 'ENGAGED';
+        } else {
+          block.className = 'shed-block shed-block-off';
+          badge.className = 'shed-state-badge state-shed';
+          badge.innerText = 'SHED / OFF';
+        }
+      }
+
+      updateShedBlock(blockRelay1, badgeRelay1, relay_1_low);
+      updateShedBlock(blockRelay2, badgeRelay2, relay_2_med);
+      updateShedBlock(blockRelay3, badgeRelay3, relay_3_high);
+
+      // --------------------------------------------------------------------
+      // CHART TELEMETRY UPDATE
+      // --------------------------------------------------------------------
+      if (powerChart && powerChart.data) {
+        powerChart.data.datasets[0].data.push(solar_w);
+        powerChart.data.datasets[0].data.shift();
+
+        powerChart.data.datasets[1].data.push(mppt_w);
+        powerChart.data.datasets[1].data.shift();
+
+        powerChart.update('none'); // Update smoothly without full reflow
+      }
+
+      // Update footer timestamp
+      const now = new Date();
+      footerTimestamp.innerText = `System Synchronized: ${now.toLocaleTimeString()}`;
     }
 
-    document.querySelectorAll('.status-badge, .section-tag, .theme-toggle-btn, .stage-pill').forEach((el) => {
-      el.addEventListener('mouseenter', playCyberTick, { passive: true });
-    });
+    // Socket.io Telemetry Listeners
+    socket.on('browser_update', processTelemetryUpdate);
+    socket.on('esp32_data', processTelemetryUpdate);
+    socket.on('telemetry', processTelemetryUpdate);
   </script>
 </body>
 </html>
