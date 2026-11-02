@@ -2736,7 +2736,7 @@
               <p class="section-subtitle">Inverter Output · PZEM-004T (UART1)</p>
             </div>
           </div>
-          <span class="section-tag" id="pzemStatusTag">UART1 ONLINE</span>
+          <span class="section-tag" id="pzemStatusTag" style="color: var(--rose); border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.1);">UART1 OFFLINE</span>
         </div>
 
         <div class="pzem-grid">
@@ -3274,53 +3274,65 @@
 
         // ---------------- AC Grid Section ----------------
         try {
-          setElemInner('ovAcW', Number(d?.ac_w ?? 0).toFixed(1));
-          setElemInner('ovAcV', Number(d?.ac_v ?? 0).toFixed(1));
-          setElemInner('ovAcA', Number(d?.ac_a ?? 0).toFixed(2));
-          setElemInner('ui-ac-load', Number(d?.ac_load_w ?? d?.ac_w ?? 0).toFixed(1) + ' W');
-
-          setElemInner('acV', Number(d?.ac_v ?? 0).toFixed(1));
-          setElemInner('acA', Number(d?.ac_a ?? 0).toFixed(2));
-          setElemInner('acW', Number(d?.ac_w ?? 0).toFixed(1));
-          setElemInner('acFreq', Number(d?.ac_freq ?? 0).toFixed(1));
-          setElemInner('acPf', Number(d?.ac_pf ?? 0).toFixed(2));
-          setElemInner('acKwh', Number(d?.ac_kwh ?? 0).toFixed(2));
-
-          const pzemStatusTag = document.getElementById('pzemStatusTag');
-          if (pzemStatusTag) {
-            const isPzemOnline = Boolean(d?.pzem_online);
-            if (isPzemOnline) {
-              pzemStatusTag.innerText = 'UART1 ONLINE';
-              pzemStatusTag.setAttribute('class', 'section-tag badge-online');
-              pzemStatusTag.style.color = 'var(--emerald)';
-              pzemStatusTag.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-              pzemStatusTag.style.background = 'var(--emerald-dim)';
-            } else {
-              pzemStatusTag.innerText = 'UART1 OFFLINE';
-              pzemStatusTag.setAttribute('class', 'section-tag');
-              pzemStatusTag.style.color = 'var(--rose)';
-              pzemStatusTag.style.borderColor = 'rgba(239, 68, 68, 0.4)';
-              pzemStatusTag.style.background = 'rgba(239, 68, 68, 0.1)';
+            const pzemStatusTag = document.getElementById('pzemStatusTag');
+            if (pzemStatusTag) {
+                const isPzemOnline = Boolean(d?.pzem_online);
+                if (isPzemOnline) {
+                    pzemStatusTag.innerText = 'UART1 ONLINE';
+                    pzemStatusTag.setAttribute('class', 'section-tag badge-online');
+                    pzemStatusTag.style.color = 'var(--emerald)';
+                    pzemStatusTag.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+                    pzemStatusTag.style.background = 'var(--emerald-dim)';
+                } else {
+                    pzemStatusTag.innerText = 'UART1 OFFLINE';
+                    pzemStatusTag.setAttribute('class', 'section-tag');
+                    pzemStatusTag.style.color = 'var(--rose)';
+                    pzemStatusTag.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+                    pzemStatusTag.style.background = 'rgba(239, 68, 68, 0.1)';
+                }
             }
-          }
 
-          function updateRelayRow(rowId, descId, isActive, activeText, inactiveText) {
-            const row = document.getElementById(rowId);
-            const desc = document.getElementById(descId);
-            if (isActive) {
-              if (row) row.classList.add('energized');
-              if (desc) desc.innerText = activeText;
-            } else {
-              if (row) row.classList.remove('energized');
-              if (desc) desc.innerText = inactiveText;
-            }
-          }
+            const updateVal = (id, val, fixed) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = Number(val ?? 0).toFixed(fixed);
+            };
 
-          updateRelayRow('rowRelay1', 'descRelay1', Boolean(d?.relay_1_low), 'LOW PRIORITY · ACTIVE', 'LOW PRIORITY · SHED DUE TO CURRENT LIMIT');
-          updateRelayRow('rowRelay2', 'descRelay2', Boolean(d?.relay_2_med), 'MEDIUM PRIORITY · ACTIVE', 'MEDIUM PRIORITY · DISENGAGED');
-          updateRelayRow('rowRelay3', 'descRelay3', Boolean(d?.relay_3_high), 'HIGH PRIORITY · ALWAYS MAINTAINED', 'HIGH PRIORITY · DISENGAGED');
+            // AC Microgrid Telemetry Cards (Section 5)
+            updateVal('acV', d?.ac_v, 1);
+            updateVal('acA', d?.ac_a, 2);
+            updateVal('acW', d?.ac_w, 1);
+            updateVal('acFreq', d?.ac_freq, 1);
+            updateVal('acPf', d?.ac_pf, 2);
+            updateVal('acKwh', d?.ac_kwh, 2);
+
+            // Executive Overview AC Telemetry Card (Top Overview)
+            updateVal('ovAcV', d?.ac_v, 1);
+            updateVal('ovAcA', d?.ac_a, 2);
+            updateVal('ovAcW', d?.ac_w, 1);
+
         } catch (e) {
-          console.error('AC Grid UI Error:', e);
+            console.error('AC Grid UI Error:', e);
+        }
+
+        // ---------------- Priority Relays Section ----------------
+        try {
+            function updateRelayRow(rowId, descId, isActive, activeText, inactiveText) {
+                const row = document.getElementById(rowId);
+                const desc = document.getElementById(descId);
+                if (isActive) {
+                    if (row) row.classList.add('energized');
+                    if (desc) desc.innerText = activeText;
+                } else {
+                    if (row) row.classList.remove('energized');
+                    if (desc) desc.innerText = inactiveText;
+                }
+            }
+
+            updateRelayRow('rowRelay1', 'descRelay1', Boolean(d?.relay_1_low), 'LOW PRIORITY · ACTIVE', 'LOW PRIORITY · SHED DUE TO CURRENT LIMIT');
+            updateRelayRow('rowRelay2', 'descRelay2', Boolean(d?.relay_2_med), 'MEDIUM PRIORITY · ACTIVE', 'MEDIUM PRIORITY · DISENGAGED');
+            updateRelayRow('rowRelay3', 'descRelay3', Boolean(d?.relay_3_high), 'HIGH PRIORITY · ALWAYS MAINTAINED', 'HIGH PRIORITY · DISENGAGED');
+        } catch (e) {
+            console.error('Relays UI Error:', e);
         }
 
         // ---------------- Topology & SVG Power Flow Lines ----------------
