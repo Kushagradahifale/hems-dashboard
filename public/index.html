@@ -3289,8 +3289,19 @@
           const pzemStatusTag = document.getElementById('pzemStatusTag');
           if (pzemStatusTag) {
             const isPzemOnline = Boolean(d?.pzem_online);
-            pzemStatusTag.innerText = isPzemOnline ? 'UART1 ONLINE' : 'UART1 OFFLINE';
-            pzemStatusTag.style.color = isPzemOnline ? 'var(--cyan)' : 'var(--rose)';
+            if (isPzemOnline) {
+              pzemStatusTag.innerText = 'UART1 ONLINE';
+              pzemStatusTag.setAttribute('class', 'section-tag badge-online');
+              pzemStatusTag.style.color = 'var(--emerald)';
+              pzemStatusTag.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+              pzemStatusTag.style.background = 'var(--emerald-dim)';
+            } else {
+              pzemStatusTag.innerText = 'UART1 OFFLINE';
+              pzemStatusTag.setAttribute('class', 'section-tag');
+              pzemStatusTag.style.color = 'var(--rose)';
+              pzemStatusTag.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+              pzemStatusTag.style.background = 'rgba(239, 68, 68, 0.1)';
+            }
           }
 
           function updateRelayRow(rowId, descId, isActive, activeText, inactiveText) {
