@@ -29,90 +29,9 @@ unsigned long last_calc_time = 0;
 float dummy_ac_load_w = 46.0;
 float est_heatsink_temp_c = 25.0;
 
-void setupWiFiAndSockets() {
-  Serial.print("\n[Network] Connecting to Wi-Fi");
-  WiFi.begin(ssid, password);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println("\n[Network] Wi-Fi Connected!");
-
-  // Connect to the Node.js server on port 3000
-  webSocket.begin(server_ip, 3000, "/");
-  webSocket.onEvent([](WStype_t type, uint8_t * payload, size_t length) {
-    if(type == WStype_CONNECTED) {
-      Serial.println("[WebSocket] Connected to SCADA Dashboard!");
-    }
-  });
-}
-
-void sendTelemetryToDashboard() {
-  if (millis() - lastSocketUpdate < 1000) return; // Broadcast every 1 second
-  lastSocketUpdate = millis();
-
-  StaticJsonDocument<1024> doc;
-
-  // Map physical ESP32 variables to the Dashboard JSON schema
-  doc["mppt_state"] = getConverterStateStr(convCtrl.state);
-  doc["fault_reason"] = getFaultReasonStr(convCtrl.faultReason);
-  doc["batt_relay_connected"] = isBatteryConnected;
-  doc["batt_cells_config"] = activeSettings.batt_cells;
-  doc["vout_target"] = activeSettings.vout_target;
-  doc["iout_max"] = activeSettings.iout_max;
-  
-  doc["ina_in_ok"] = (inputSensorDetected && liveSolar.sensorAvailable);
-  doc["solar_v"] = liveSolar.sensorAvailable ? liveSolar.solarVoltageV : 0.0;
-  doc["solar_a"] = liveSolar.sensorAvailable ? liveSolar.solarCurrentA : 0.0;
-  doc["solar_w"] = liveSolar.sensorAvailable ? liveSolar.solarPowerW : 0.0;
-
-  doc["ina_out_ok"] = (outputSensorDetected && liveOutput.sensorAvailable);
-  doc["mppt_v"] = liveOutput.sensorAvailable ? liveOutput.outputVoltageV : 0.0;
-  doc["mppt_a"] = liveOutput.sensorAvailable ? liveOutput.outputCurrentA : 0.0;
-  doc["mppt_w"] = liveOutput.sensorAvailable ? liveOutput.outputPowerW : 0.0;
-  
-  float eff = 0.0;
-  if (liveSolar.solarPowerW >= activeSettings.pin_min && liveOutput.outputPowerW >= 0.0) {
-    eff = (liveOutput.outputPowerW / liveSolar.solarPowerW) * 100.0;
-    if (eff > 100.0) eff = 100.0;
-  }
-  doc["efficiency"] = eff;
-  doc["cv_duty"] = convCtrl.cvDuty;
-  doc["cc_duty"] = convCtrl.ccDuty;
-  doc["cv_stable"] = (convCtrl.cvStableStartMs != 0);
-
-  doc["batt_pack_v"] = liveBattery.packVoltageV;
-  doc["batt_soc"] = liveBattery.socPercent;
-  doc["cells_available"] = liveBattery.cellSensorsAvailable;
-  
-  JsonArray cell_v = doc.createNestedArray("cell_v");
-  cell_v.add(liveBattery.cellVoltageV[0]);
-  cell_v.add(liveBattery.cellVoltageV[1]);
-  cell_v.add(liveBattery.cellVoltageV[2]);
-  cell_v.add(liveBattery.cellVoltageV[3]);
-
-  doc["pzem_online"] = liveAC.sensorAvailable;
-  doc["ac_v"] = liveAC.acVoltageV;
-  doc["ac_a"] = liveAC.acCurrentA;
-  doc["ac_w"] = liveAC.acPowerW;
-  doc["ac_freq"] = liveAC.frequencyHz;
-  doc["ac_pf"] = liveAC.powerFactor;
-  doc["ac_kwh"] = liveAC.energyKWh;
-
-  // Relays
-  doc["relay_1_low"] = false;
-  doc["relay_2_med"] = true;
-  doc["relay_3_high"] = true;
-
-  // Simulation & Economic Arbitrage Telemetry
-  doc["ac_load_w"] = dummy_ac_load_w;
-  doc["est_temp_c"] = est_heatsink_temp_c;
-  doc["total_savings"] = total_savings_inr;
-
-  char jsonBuffer[1024];
-  serializeJson(doc, jsonBuffer);
-  webSocket.emit("esp32_data", jsonBuffer);
-} // Kushagra Changes to the original code
+// Forward declarations for SCADA networking functions
+void setupWiFiAndSockets();
+void sendTelemetryToDashboard();
 
 // =====================================================
 // POWERLAY - ESP32-S3 SOLAR MPPT CONTROLLER
@@ -5648,6 +5567,96 @@ void printResetReason() {
     case ESP_RST_SDIO:      Serial.println("SDIO (Reset over SDIO)"); break;
     default:                Serial.printf("UNKNOWN (%d)\n", (int)reason); break;
   }
+}
+
+// =====================================================
+// SCADA WEBSOCKET & TELEMETRY FUNCTIONS
+// =====================================================
+
+void setupWiFiAndSockets() {
+  Serial.print("\n[Network] Connecting to Wi-Fi");
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\n[Network] Wi-Fi Connected!");
+
+  // Connect to the Node.js server on port 3000 using strict Socket.io v4 path
+  webSocket.begin(server_ip, 3000, "/socket.io/?EIO=4&transport=websocket");
+  webSocket.onEvent([](WStype_t type, uint8_t * payload, size_t length) {
+    if (type == WStype_CONNECTED) {
+      Serial.println("[WebSocket] Connected to SCADA Dashboard!");
+    }
+  });
+}
+
+void sendTelemetryToDashboard() {
+  if (millis() - lastSocketUpdate < 1000) return; // Broadcast every 1 second
+  lastSocketUpdate = millis();
+
+  StaticJsonDocument<1024> doc;
+
+  // Map physical ESP32 variables to the Dashboard JSON schema
+  doc["mppt_state"] = getConverterStateStr(convCtrl.state);
+  doc["fault_reason"] = getFaultReasonStr(convCtrl.faultReason);
+  doc["batt_relay_connected"] = isBatteryConnected;
+  doc["batt_cells_config"] = activeSettings.batt_cells;
+  doc["vout_target"] = activeSettings.vout_target;
+  doc["iout_max"] = activeSettings.iout_max;
+  
+  doc["ina_in_ok"] = (inputSensorDetected && liveSolar.sensorAvailable);
+  doc["solar_v"] = liveSolar.sensorAvailable ? liveSolar.solarVoltageV : 0.0;
+  doc["solar_a"] = liveSolar.sensorAvailable ? liveSolar.solarCurrentA : 0.0;
+  doc["solar_w"] = liveSolar.sensorAvailable ? liveSolar.solarPowerW : 0.0;
+
+  doc["ina_out_ok"] = (outputSensorDetected && liveOutput.sensorAvailable);
+  doc["mppt_v"] = liveOutput.sensorAvailable ? liveOutput.outputVoltageV : 0.0;
+  doc["mppt_a"] = liveOutput.sensorAvailable ? liveOutput.outputCurrentA : 0.0;
+  doc["mppt_w"] = liveOutput.sensorAvailable ? liveOutput.outputPowerW : 0.0;
+  
+  float eff = 0.0;
+  if (liveSolar.solarPowerW >= activeSettings.pin_min && liveOutput.outputPowerW >= 0.0) {
+    eff = (liveOutput.outputPowerW / liveSolar.solarPowerW) * 100.0;
+    if (eff > 100.0) eff = 100.0;
+  }
+  doc["efficiency"] = eff;
+  doc["cv_duty"] = convCtrl.cvDuty;
+  doc["cc_duty"] = convCtrl.ccDuty;
+  doc["cv_stable"] = (convCtrl.cvStableStartMs != 0);
+
+  doc["batt_pack_v"] = liveBattery.packVoltageV;
+  doc["batt_soc"] = liveBattery.socPercent;
+  doc["cells_available"] = liveBattery.cellSensorsAvailable;
+  
+  JsonArray cell_v = doc.createNestedArray("cell_v");
+  cell_v.add(liveBattery.cellVoltageV[0]);
+  cell_v.add(liveBattery.cellVoltageV[1]);
+  cell_v.add(liveBattery.cellVoltageV[2]);
+  cell_v.add(liveBattery.cellVoltageV[3]);
+
+  doc["pzem_online"] = liveAC.sensorAvailable;
+  doc["ac_v"] = liveAC.acVoltageV;
+  doc["ac_a"] = liveAC.acCurrentA;
+  doc["ac_w"] = liveAC.acPowerW;
+  doc["ac_freq"] = liveAC.frequencyHz;
+  doc["ac_pf"] = liveAC.powerFactor;
+  doc["ac_kwh"] = liveAC.energyKWh;
+
+  // Relays
+  doc["relay_1_low"] = false;
+  doc["relay_2_med"] = true;
+  doc["relay_3_high"] = true;
+
+  // Simulation & Economic Arbitrage Telemetry
+  doc["ac_load_w"] = dummy_ac_load_w;
+  doc["est_temp_c"] = est_heatsink_temp_c;
+  doc["total_savings"] = total_savings_inr;
+
+  char jsonBuffer[1024];
+  serializeJson(doc, jsonBuffer);
+  String socketIoMsg = "42[\"esp32_data\"," + String(jsonBuffer) + "]";
+  webSocket.sendTXT(socketIoMsg);
 }
 
 // =====================================================
