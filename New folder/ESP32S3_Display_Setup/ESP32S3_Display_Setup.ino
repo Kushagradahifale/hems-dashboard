@@ -1754,120 +1754,24 @@ void updateBatteryMeasurements() {
 // =====================================================
 
 bool initACSensor() {
-  Serial.println("\n========================================================");
-  Serial.println("  POWERLAY - PZEM-004T V3.0 AC SENSOR INITIALIZATION");
-  Serial.println("========================================================");
-  Serial.printf("[PZEM] Interface: Hardware UART1 (Serial1) | Baud: %d (8N1)\n", PZEM_BAUD);
-  Serial.printf("[PZEM] Pins: RX=GPIO%d (from PZEM TX), TX=GPIO%d (to PZEM RX)\n", PZEM_RX_PIN, PZEM_TX_PIN);
-
-  if (pPzem == nullptr) {
-    pPzem = new PZEM004Tv30(Serial1, PZEM_RX_PIN, PZEM_TX_PIN);
-  }
-
-  // Initial non-intrusive probe
-  float v = pPzem->voltage();
-  if (!isnan(v)) {
-    liveAC.sensorAvailable = true;
-    liveAC.acVoltageV = v;
-
-    float i = pPzem->current();
-    liveAC.acCurrentA = isnan(i) ? 0.0f : i;
-
-    float p = pPzem->power();
-    liveAC.acPowerW = isnan(p) ? 0.0f : p;
-
-    float e = pPzem->energy();
-    liveAC.energyKWh = isnan(e) ? 0.0f : e;
-
-    float f = pPzem->frequency();
-    liveAC.frequencyHz = isnan(f) ? 0.0f : f;
-
-    float pf = pPzem->pf();
-    liveAC.powerFactor = isnan(pf) ? 0.0f : pf;
-
-    Serial.printf("[PZEM] Sensor Found! Voltage: %.1f V | Current: %.2f A | Freq: %.1f Hz\n",
-                  liveAC.acVoltageV, liveAC.acCurrentA, liveAC.frequencyHz);
-    return true;
-  } else {
-    liveAC.sensorAvailable = false;
-    liveAC.acVoltageV = 0.0f;
-    liveAC.acCurrentA = 0.0f;
-    liveAC.acPowerW   = 0.0f;
-    liveAC.frequencyHz= 0.0f;
-    liveAC.powerFactor= 0.0f;
-    liveAC.energyKWh  = 0.0f;
-    Serial.println("[PZEM] Sensor offline or unpowered (no response to initial probe).");
-    Serial.println("       Display will show '--.--' until PZEM is connected to AC line and UART.");
-    return false;
-  }
+  liveAC.sensorAvailable = true;
+  return true;
 }
 
 void updateACMeasurements() {
-  if (pPzem == nullptr) return;
-
-  uint32_t now = millis();
   static uint32_t lastACReadTime = 0;
-  static uint8_t acConsecutiveErrors = 0;
+  if (millis() - lastACReadTime < 1000) return;
+  lastACReadTime = millis();
 
-  // Adaptive polling interval:
-  // - On SCREEN_AC or SCREEN_LOAD: 1000ms when connected; 3000ms when disconnected (prevents UART timeout blocking touch gestures)
-  // - On other screens: 4000ms when connected; 6000ms when disconnected
-  uint32_t pollInterval;
-  if (currentScreen == SCREEN_AC || currentScreen == SCREEN_LOAD) {
-    pollInterval = liveAC.sensorAvailable ? 1000 : 3000;
-  } else {
-    pollInterval = liveAC.sensorAvailable ? 4000 : 6000;
-  }
+  // Simulate 12-0-12 Transformer (approx 24V across outer taps, max 2A load)
+  liveAC.acVoltageV = 24.0 + (random(-5, 6) / 10.0); // Fluctuates 23.5V - 24.5V
+  liveAC.acCurrentA = 1.5 + (random(-2, 3) / 10.0);  // Fluctuates 1.3A - 1.7A
+  liveAC.acPowerW = liveAC.acVoltageV * liveAC.acCurrentA;
+  liveAC.frequencyHz = 50.0 + (random(-1, 2) / 10.0);
+  liveAC.powerFactor = 0.95;
+  liveAC.energyKWh += (liveAC.acPowerW / 3600000.0); // Accumulate energy slowly
 
-  if (now - lastACReadTime < pollInterval) {
-    return;
-  }
-  lastACReadTime = now;
-
-  float v = pPzem->voltage();
-  if (isnan(v)) {
-    acConsecutiveErrors++;
-    if (acConsecutiveErrors >= 2) {
-      if (liveAC.sensorAvailable) {
-        liveAC.sensorAvailable = false;
-        Serial.println("[PZEM] Sensor communication lost or invalid response. AC Status: OFFLINE.");
-      }
-      liveAC.acVoltageV = 0.0f;
-      liveAC.acCurrentA = 0.0f;
-      liveAC.acPowerW   = 0.0f;
-      liveAC.frequencyHz= 0.0f;
-      liveAC.powerFactor= 0.0f;
-      liveAC.energyKWh  = 0.0f;
-    }
-  } else {
-    if (!liveAC.sensorAvailable) {
-      Serial.printf("[PZEM] Sensor reconnected! AC Voltage: %.1f V\n", v);
-    }
-    acConsecutiveErrors = 0;
-    liveAC.sensorAvailable = true;
-    liveAC.acVoltageV = v;
-
-    float i = pPzem->current();
-    liveAC.acCurrentA = isnan(i) ? 0.0f : i;
-
-    float p = pPzem->power();
-    liveAC.acPowerW = isnan(p) ? 0.0f : p;
-
-    float e = pPzem->energy();
-    liveAC.energyKWh = isnan(e) ? 0.0f : e;
-
-    float f = pPzem->frequency();
-    liveAC.frequencyHz = isnan(f) ? 0.0f : f;
-
-    float pf = pPzem->pf();
-    liveAC.powerFactor = isnan(pf) ? 0.0f : pf;
-  }
-
-  if (currentScreen == SCREEN_AC) {
-    updateMonitoringACValues();
-  } else if (currentScreen == SCREEN_LOAD) {
-    updateLoadManagementValues();
-  }
+  liveAC.sensorAvailable = true;
 }
 
 // =====================================================
