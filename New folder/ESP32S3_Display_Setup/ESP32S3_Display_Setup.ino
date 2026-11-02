@@ -5592,14 +5592,39 @@ void scanAvailableNetworks() {
 void setupWiFiAndSockets() {
   scanAvailableNetworks();
 
+  // Reset Wi-Fi radio to pure Station mode after scan to ensure clean state
+  WiFi.disconnect(true);
+  delay(100);
+  WiFi.mode(WIFI_STA);
+  delay(100);
+
+  // Register ESP-IDF low-level disconnect listener for exact diagnostic reason
+  WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
+    if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
+      uint8_t reason = info.wifi_sta_disconnected.reason;
+      Serial.printf("\n[Network Event] Disconnected (Reason: %d) -> ", reason);
+      switch (reason) {
+        case 2:   Serial.println("AUTH_EXPIRE (Hotspot kicked client)"); break;
+        case 15:  Serial.println("4WAY_HANDSHAKE_TIMEOUT (Wrong password OR phone set to WPA3 instead of WPA2)"); break;
+        case 201: Serial.println("NO_AP_FOUND (SSID out of range)"); break;
+        case 202: Serial.println("AUTH_FAIL (Incorrect password! Check password string)"); break;
+        case 203: Serial.println("ASSOC_EXPIRE (Association expired)"); break;
+        case 204: Serial.println("ASSOC_FAIL (Hotspot denied association. Turn OFF 'Wi-Fi 6' on phone)"); break;
+        case 205: Serial.println("HANDSHAKE_TIMEOUT (Turn OFF Protected Management Frames / PMF)"); break;
+        default:  Serial.printf("Error code %d\n", reason); break;
+      }
+    }
+  });
+
   Serial.printf("\n[Network] Connecting to Wi-Fi SSID: %s", ssid);
+
   WiFi.begin(ssid, password);
 
   unsigned long startAttemptTime = millis();
-  const unsigned long wifiTimeoutMs = 10000; // 10-second timeout
+  const unsigned long wifiTimeoutMs = 15000; // 15-second timeout for mobile hotspot DHCP
 
   while (WiFi.status() != WL_CONNECTED && (millis() - startAttemptTime < wifiTimeoutMs)) {
-    delay(500);
+    delay(1000);
     Serial.print(".");
   }
 
@@ -5617,7 +5642,7 @@ void setupWiFiAndSockets() {
         Serial.println("WL_IDLE_STATUS");
         break;
       case WL_DISCONNECTED:
-        Serial.println("WL_DISCONNECTED");
+        Serial.println("WL_DISCONNECTED (Check password or phone hotspot WPA3/Wi-Fi 6 settings)");
         break;
       default:
         Serial.printf("Status Code %d\n", WiFi.status());
