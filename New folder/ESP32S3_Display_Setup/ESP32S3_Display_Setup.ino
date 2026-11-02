@@ -7,6 +7,7 @@
 #include <XPT2046_Touchscreen.h>
 #include <PZEM004Tv30.h>
 #include <esp_system.h>
+#include <esp_wifi.h>
 #include <WiFi.h>
 #include <WebSocketsClient.h>
 #include <ArduinoJson.h>
@@ -30,7 +31,6 @@ float dummy_ac_load_w = 46.0;
 float est_heatsink_temp_c = 25.0;
 
 // Forward declarations for SCADA networking functions
-void scanAvailableNetworks();
 void setupWiFiAndSockets();
 void sendTelemetryToDashboard();
 
@@ -5574,29 +5574,15 @@ void printResetReason() {
 // SCADA WEBSOCKET & TELEMETRY FUNCTIONS
 // =====================================================
 
-void scanAvailableNetworks() {
-  Serial.println("\n[Network] Scanning for nearby Wi-Fi networks (2.4GHz)...");
-  int n = WiFi.scanNetworks();
-  if (n == 0) {
-    Serial.println("[Network] No Wi-Fi networks found. Check 2.4GHz bands.");
-  } else {
-    Serial.printf("[Network] %d Wi-Fi network(s) detected:\n", n);
-    for (int i = 0; i < n; ++i) {
-      Serial.printf("  [%02d] SSID: %-32s | RSSI: %4d dBm\n", i + 1, WiFi.SSID(i).c_str(), WiFi.RSSI(i));
-      delay(10);
-    }
-  }
-  Serial.println("--------------------------------------------------");
-}
-
 void setupWiFiAndSockets() {
-  scanAvailableNetworks();
+  Serial.println("\n==================================================");
+  Serial.printf("[Network] Initiating Wi-Fi Connection to '%s'\n", ssid);
+  Serial.println("==================================================");
 
-  // Reset Wi-Fi radio to pure Station mode after scan to ensure clean state
-  WiFi.disconnect(true);
-  delay(100);
+  // Set country to India (channels 1-13) so channels 12 & 13 are supported
   WiFi.mode(WIFI_STA);
-  delay(100);
+  wifi_country_t country = { "IN", 1, 13, 20, WIFI_COUNTRY_POLICY_AUTO };
+  esp_wifi_set_country(&country);
 
   // Register ESP-IDF low-level disconnect listener for exact diagnostic reason
   WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
@@ -5606,7 +5592,7 @@ void setupWiFiAndSockets() {
       switch (reason) {
         case 2:   Serial.println("AUTH_EXPIRE (Hotspot kicked client)"); break;
         case 15:  Serial.println("4WAY_HANDSHAKE_TIMEOUT (Wrong password OR phone set to WPA3 instead of WPA2)"); break;
-        case 201: Serial.println("NO_AP_FOUND (SSID out of range)"); break;
+        case 201: Serial.println("NO_AP_FOUND (SSID out of range, phone hotspot slept/turned off, or set to 5GHz)"); break;
         case 202: Serial.println("AUTH_FAIL (Incorrect password! Check password string)"); break;
         case 203: Serial.println("ASSOC_EXPIRE (Association expired)"); break;
         case 204: Serial.println("ASSOC_FAIL (Hotspot denied association. Turn OFF 'Wi-Fi 6' on phone)"); break;
@@ -5616,15 +5602,50 @@ void setupWiFiAndSockets() {
     }
   });
 
-  Serial.printf("\n[Network] Connecting to Wi-Fi SSID: %s", ssid);
+  // Perform quick active scan to find target hotspot and capture channel & BSSID
+  Serial.println("[Network] Scanning 2.4GHz spectrum for target hotspot...");
+  int n = WiFi.scanNetworks(false, false);
+  int targetChannel = 0;
+  uint8_t targetBssid[6];
+  bool targetFound = false;
 
-  WiFi.begin(ssid, password);
+  if (n <= 0) {
+    Serial.println("[Network] No Wi-Fi networks found. Check 2.4GHz bands.");
+  } else {
+    Serial.printf("[Network] %d Wi-Fi network(s) detected:\n", n);
+    for (int i = 0; i < n; ++i) {
+      String foundSsid = WiFi.SSID(i);
+      Serial.printf("  [%02d] SSID: %-28s | Ch: %2d | RSSI: %4d dBm\n",
+                    i + 1, foundSsid.c_str(), WiFi.channel(i), WiFi.RSSI(i));
+      if (foundSsid == ssid) {
+        targetChannel = WiFi.channel(i);
+        memcpy(targetBssid, WiFi.BSSID(i), 6);
+        targetFound = true;
+      }
+    }
+  }
+  WiFi.scanDelete();
+
+  if (targetFound) {
+    Serial.printf("\n[Network] LOCKED TARGET: '%s' on Channel %d (%02X:%02X:%02X:%02X:%02X:%02X)\n",
+                  ssid, targetChannel,
+                  targetBssid[0], targetBssid[1], targetBssid[2],
+                  targetBssid[3], targetBssid[4], targetBssid[5]);
+    Serial.println("[Network] Direct connecting with channel/BSSID lock...");
+    WiFi.begin(ssid, password, targetChannel, targetBssid);
+  } else {
+    Serial.printf("\n[Network] WARNING: TARGET '%s' NOT SEEN IN 2.4GHz SCAN!\n", ssid);
+    Serial.println("[Network] -> Check if phone Hotspot automatically turned OFF due to idle timeout.");
+    Serial.println("[Network] -> Check if phone Hotspot is set to 5GHz Band instead of 2.4GHz Band.");
+    Serial.println("[Network] Attempting standard discovery fallback...");
+    WiFi.begin(ssid, password);
+  }
 
   unsigned long startAttemptTime = millis();
   const unsigned long wifiTimeoutMs = 15000; // 15-second timeout for mobile hotspot DHCP
 
   while (WiFi.status() != WL_CONNECTED && (millis() - startAttemptTime < wifiTimeoutMs)) {
-    delay(1000);
+    delay(500);
     Serial.print(".");
   }
 
