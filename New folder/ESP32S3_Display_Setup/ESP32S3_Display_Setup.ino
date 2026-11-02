@@ -12,8 +12,8 @@
 #include <ArduinoJson.h>
 
 // --- TYPE YOUR WI-FI DETAILS HERE ---
-const char* ssid = "YOUR_WIFI_NETWORK_NAME";
-const char* password = "YOUR_WIFI_PASSWORD";
+const char* ssid = "Kushagra";
+const char* password = "9340906176";
 const char* server_ip = "10.142.36.229"; // SCADA Dashboard Node.js server IPv4
 // ------------------------------------
 
