@@ -13,7 +13,7 @@
 
 // --- TYPE YOUR WI-FI DETAILS HERE ---
 const char* ssid = "Kushagra";
-const char* password = "9340906176";
+const char* password = "123456789";
 const char* server_ip = "10.142.36.229"; // SCADA Dashboard Node.js server IPv4
 // ------------------------------------
 
@@ -30,6 +30,7 @@ float dummy_ac_load_w = 46.0;
 float est_heatsink_temp_c = 25.0;
 
 // Forward declarations for SCADA networking functions
+void scanAvailableNetworks();
 void setupWiFiAndSockets();
 void sendTelemetryToDashboard();
 
@@ -5573,13 +5574,58 @@ void printResetReason() {
 // SCADA WEBSOCKET & TELEMETRY FUNCTIONS
 // =====================================================
 
+void scanAvailableNetworks() {
+  Serial.println("\n[Network] Scanning for nearby Wi-Fi networks (2.4GHz)...");
+  int n = WiFi.scanNetworks();
+  if (n == 0) {
+    Serial.println("[Network] No Wi-Fi networks found. Check 2.4GHz bands.");
+  } else {
+    Serial.printf("[Network] %d Wi-Fi network(s) detected:\n", n);
+    for (int i = 0; i < n; ++i) {
+      Serial.printf("  [%02d] SSID: %-32s | RSSI: %4d dBm\n", i + 1, WiFi.SSID(i).c_str(), WiFi.RSSI(i));
+      delay(10);
+    }
+  }
+  Serial.println("--------------------------------------------------");
+}
+
 void setupWiFiAndSockets() {
-  Serial.print("\n[Network] Connecting to Wi-Fi");
+  scanAvailableNetworks();
+
+  Serial.printf("\n[Network] Connecting to Wi-Fi SSID: %s", ssid);
   WiFi.begin(ssid, password);
-  while (WiFi.status() != WL_CONNECTED) {
+
+  unsigned long startAttemptTime = millis();
+  const unsigned long wifiTimeoutMs = 10000; // 10-second timeout
+
+  while (WiFi.status() != WL_CONNECTED && (millis() - startAttemptTime < wifiTimeoutMs)) {
     delay(500);
     Serial.print(".");
   }
+
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("\n[Network] Wi-Fi Connection Failed. Starting Offline Mode.");
+    Serial.print("[Network] Diagnostic Status: ");
+    switch (WiFi.status()) {
+      case WL_NO_SSID_AVAIL:
+        Serial.println("WL_NO_SSID_AVAIL (Network not found - likely a 5GHz issue)");
+        break;
+      case WL_CONNECT_FAILED:
+        Serial.println("WL_CONNECT_FAILED (Connection failed)");
+        break;
+      case WL_IDLE_STATUS:
+        Serial.println("WL_IDLE_STATUS");
+        break;
+      case WL_DISCONNECTED:
+        Serial.println("WL_DISCONNECTED");
+        break;
+      default:
+        Serial.printf("Status Code %d\n", WiFi.status());
+        break;
+    }
+    return;
+  }
+
   Serial.println("\n[Network] Wi-Fi Connected!");
 
   // Connect to the Node.js server on port 3000 using strict Socket.io v4 path
