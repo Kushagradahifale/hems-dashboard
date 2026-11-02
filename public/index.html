@@ -3120,7 +3120,8 @@
       document.getElementById('svgMpptW').textContent = safeNum(d.mppt_w).toFixed(2) + ' W';
 
       const soc = Math.max(0, Math.min(100, Math.round(safeNum(d.batt_soc))));
-      document.getElementById('svgBattV').textContent = safeNum(d.batt_pack_v).toFixed(2) + ' V';
+      const packVoltage = (d.batt_v !== undefined ? d.batt_v : d.batt_pack_v);
+      document.getElementById('svgBattV').textContent = safeNum(packVoltage).toFixed(2) + ' V';
       document.getElementById('svgBattSoc').textContent = soc + '%';
 
       // Switch Contactor Arm Physical Contact Animation
@@ -3186,7 +3187,7 @@
 
       document.getElementById('ovBattSoc').innerText = soc;
       document.getElementById('ovSocBar').style.width = soc + '%';
-      document.getElementById('ovPackV').innerText = safeNum(d.batt_pack_v).toFixed(2) + ' V';
+      document.getElementById('ovPackV').innerText = safeNum(packVoltage).toFixed(2) + ' V';
 
       // Ensure IDs match the ones created in Task 1
       if (data.ac_load_w !== undefined) {
@@ -3316,13 +3317,15 @@
       if (topoCcBar) topoCcBar.style.width = ccPct + '%';
 
       // ---------------- Section 4: Battery Health (ADC1 Cell Tap Monitor) ----------------
-      document.getElementById('battPackV').innerText = safeNum(d.batt_pack_v).toFixed(2);
+      document.getElementById('battPackV').innerText = safeNum(packVoltage).toFixed(2);
       document.getElementById('battSocPct').innerText = soc;
 
       const cellsConfig = safeNum(d.batt_cells_config, 3);
       document.getElementById('battConfigText').innerText = `${cellsConfig}S Li-ion`;
 
-      const cells = Array.isArray(d.cell_v) ? d.cell_v : [];
+      const cells = Array.isArray(d.cell_v)
+        ? d.cell_v
+        : (d.cell_1_v !== undefined ? [d.cell_1_v, d.cell_2_v, d.cell_3_v, d.cell_4_v] : []);
       const cellsAvailable = Boolean(d.cells_available);
 
       let activeVoltages = [];

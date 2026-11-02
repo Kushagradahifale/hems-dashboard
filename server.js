@@ -43,6 +43,12 @@ parser.on('data', (data) => {
       if (typeof latestWeather !== 'undefined') {
         payload.weather = latestWeather;
       }
+      if (payload.batt_v !== undefined && payload.batt_pack_v === undefined) {
+        payload.batt_pack_v = payload.batt_v;
+      }
+      if (payload.cell_1_v !== undefined && !payload.cell_v) {
+        payload.cell_v = [payload.cell_1_v, payload.cell_2_v, payload.cell_3_v, payload.cell_4_v || 0];
+      }
       latestTelemetry = payload;
       io.emit('browser_update', payload);
     } catch (err) {
