@@ -14,7 +14,7 @@
 // --- TYPE YOUR WI-FI DETAILS HERE ---
 const char* ssid = "Kushagra";
 const char* password = "123456789";
-const char* server_ip = "229.36.142.10"; // SCADA Dashboard Node.js server IPv4
+const char* server_ip = "10.142.36.229"; // SCADA Dashboard Node.js server IPv4
 // ------------------------------------
 
 WebSocketsClient webSocket;
@@ -5641,7 +5641,7 @@ void sendTelemetryToDashboard() {
   if (millis() - lastSocketUpdate < 1000) return; // Broadcast every 1 second
   lastSocketUpdate = millis();
 
-  StaticJsonDocument<1024> doc;
+  StaticJsonDocument<2048> doc;
 
   // Map physical ESP32 variables to the Dashboard JSON schema
   doc["mppt_state"] = getConverterStateStr(convCtrl.state);
@@ -5671,15 +5671,14 @@ void sendTelemetryToDashboard() {
   doc["cc_duty"] = convCtrl.ccDuty;
   doc["cv_stable"] = (convCtrl.cvStableStartMs != 0);
 
-  doc["batt_pack_v"] = liveBattery.packVoltageV;
+  doc["batt_v"] = liveBattery.packVoltageV;
   doc["batt_soc"] = liveBattery.socPercent;
   doc["cells_available"] = liveBattery.cellSensorsAvailable;
   
-  JsonArray cell_v = doc.createNestedArray("cell_v");
-  cell_v.add(liveBattery.cellVoltageV[0]);
-  cell_v.add(liveBattery.cellVoltageV[1]);
-  cell_v.add(liveBattery.cellVoltageV[2]);
-  cell_v.add(liveBattery.cellVoltageV[3]);
+  doc["cell_1_v"] = liveBattery.cellVoltageV[0];
+  doc["cell_2_v"] = liveBattery.cellVoltageV[1];
+  doc["cell_3_v"] = liveBattery.cellVoltageV[2];
+  doc["cell_4_v"] = liveBattery.cellVoltageV[3];
 
   doc["pzem_online"] = liveAC.sensorAvailable;
   doc["ac_v"] = liveAC.acVoltageV;
@@ -5699,7 +5698,7 @@ void sendTelemetryToDashboard() {
   doc["est_temp_c"] = est_heatsink_temp_c;
   doc["total_savings"] = total_savings_inr;
 
-  char jsonBuffer[1024];
+  char jsonBuffer[2048];
   serializeJson(doc, jsonBuffer);
   String socketIoMsg = "42[\"esp32_data\"," + String(jsonBuffer) + "]";
   webSocket.sendTXT(socketIoMsg);

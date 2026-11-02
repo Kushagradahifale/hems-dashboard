@@ -109,7 +109,14 @@ function sanitizeHardwareTelemetry(raw) {
 
   const cellArray = Array.isArray(raw.cell_v)
     ? raw.cell_v.map((c) => parseFloat(parseFloat(c || 0).toFixed(2)))
-    : [4.18, 4.17, 4.19, 0.0];
+    : (raw.cell_1_v !== undefined || raw.cell_2_v !== undefined)
+      ? [
+          parseFloat(parseFloat(raw.cell_1_v || 0).toFixed(2)),
+          parseFloat(parseFloat(raw.cell_2_v || 0).toFixed(2)),
+          parseFloat(parseFloat(raw.cell_3_v || 0).toFixed(2)),
+          parseFloat(parseFloat(raw.cell_4_v || 0).toFixed(2))
+        ]
+      : [4.18, 4.17, 4.19, 0.0];
 
   while (cellArray.length < 4) cellArray.push(0.0);
 
@@ -127,7 +134,7 @@ function sanitizeHardwareTelemetry(raw) {
 
   const batt_cells_config = parseInt(raw.batt_cells_config ?? 3, 10);
   const cellSum = cellArray.slice(0, batt_cells_config).reduce((acc, v) => acc + v, 0);
-  const batt_pack_v = parseFloat(parseFloat(raw.batt_pack_v ?? cellSum).toFixed(2));
+  const batt_pack_v = parseFloat(parseFloat(raw.batt_pack_v ?? raw.batt_v ?? cellSum).toFixed(2));
 
   return {
     mppt_state: String(raw.mppt_state || 'TRACKING'),
@@ -149,9 +156,14 @@ function sanitizeHardwareTelemetry(raw) {
     cc_duty: Math.min(1023, Math.max(0, parseInt(raw.cc_duty ?? 315, 10))),
     cv_stable: Boolean(raw.cv_stable !== undefined ? raw.cv_stable : true),
     batt_pack_v: batt_pack_v,
+    batt_v: batt_pack_v,
     batt_soc: Math.min(100, Math.max(0, parseInt(raw.batt_soc ?? 88, 10))),
     cells_available: Boolean(raw.cells_available !== undefined ? raw.cells_available : true),
     cell_v: cellArray,
+    cell_1_v: cellArray[0],
+    cell_2_v: cellArray[1],
+    cell_3_v: cellArray[2],
+    cell_4_v: cellArray[3],
     pzem_online: Boolean(raw.pzem_online !== undefined ? raw.pzem_online : true),
     ac_v: parseFloat(parseFloat(raw.ac_v ?? 230.4).toFixed(1)),
     ac_a: parseFloat(parseFloat(raw.ac_a ?? 0.35).toFixed(2)),
