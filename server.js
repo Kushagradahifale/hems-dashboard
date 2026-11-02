@@ -14,6 +14,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
 const axios = require('axios');
+const { SerialPort, ReadlineParser } = require('serialport');
 
 const app = express();
 const server = http.createServer(app);
@@ -23,6 +24,32 @@ const io = new Server(server, {
   cors: {
     origin: "*",
     methods: ["GET", "POST"]
+  }
+});
+
+// Direct USB Serial connection to ESP32 on COM7
+const port = new SerialPort({ path: 'COM7', baudRate: 115200 });
+const parser = port.pipe(new ReadlineParser({ delimiter: '\r\n' }));
+
+port.on('error', (err) => {
+  console.error('[SerialPort] Port error:', err.message);
+});
+
+// Listen for incoming serial data from ESP32
+parser.on('data', (data) => {
+  if (data.startsWith('{')) {
+    try {
+      const payload = JSON.parse(data);
+      if (typeof latestWeather !== 'undefined') {
+        payload.weather = latestWeather;
+      }
+      latestTelemetry = payload;
+      io.emit('browser_update', payload);
+    } catch (err) {
+      console.error('[SerialPort] Error parsing JSON:', err.message);
+    }
+  } else {
+    console.log(data);
   }
 });
 
@@ -190,21 +217,6 @@ io.on('connection', (socket) => {
     latestTelemetry.weather = latestWeather;
     socket.emit('browser_update', latestTelemetry);
   }
-
-  // Receive live telemetry packets from physical ESP32-S3
-  socket.on('esp32_data', (payload) => {
-    try {
-      lastHardwarePacketTime = Date.now();
-      const sanitized = sanitizeHardwareTelemetry(payload);
-      if (sanitized) {
-        sanitized.weather = latestWeather;
-        latestTelemetry = sanitized;
-        io.emit('browser_update', sanitized);
-      }
-    } catch (err) {
-      console.error('[SCADA Gateway] Error parsing esp32_data:', err.message);
-    }
-  });
 
   socket.on('disconnect', () => {
     console.log(`[SCADA Gateway] Web client disconnected: ${socket.id}`);

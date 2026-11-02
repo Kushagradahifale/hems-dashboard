@@ -7,18 +7,8 @@
 #include <XPT2046_Touchscreen.h>
 #include <PZEM004Tv30.h>
 #include <esp_system.h>
-#include <esp_wifi.h>
-#include <WiFi.h>
-#include <WebSocketsClient.h>
 #include <ArduinoJson.h>
 
-// --- TYPE YOUR WI-FI DETAILS HERE ---
-const char* ssid = "Kushagra";
-const char* password = "123456789";
-const char* server_ip = "10.142.36.229"; // SCADA Dashboard Node.js server IPv4
-// ------------------------------------
-
-WebSocketsClient webSocket;
 uint32_t lastSocketUpdate = 0;
 
 // =====================================================
@@ -31,7 +21,6 @@ float dummy_ac_load_w = 46.0;
 float est_heatsink_temp_c = 25.0;
 
 // Forward declarations for SCADA networking functions
-void setupWiFiAndSockets();
 void sendTelemetryToDashboard();
 
 // =====================================================
@@ -5571,117 +5560,8 @@ void printResetReason() {
 }
 
 // =====================================================
-// SCADA WEBSOCKET & TELEMETRY FUNCTIONS
+// SCADA TELEMETRY FUNCTIONS (USB SERIAL)
 // =====================================================
-
-void setupWiFiAndSockets() {
-  Serial.println("\n==================================================");
-  Serial.printf("[Network] Initiating Wi-Fi Connection to '%s'\n", ssid);
-  Serial.println("==================================================");
-
-  // Set country to India (channels 1-13) so channels 12 & 13 are supported
-  WiFi.mode(WIFI_STA);
-  wifi_country_t country = { "IN", 1, 13, 20, WIFI_COUNTRY_POLICY_AUTO };
-  esp_wifi_set_country(&country);
-
-  // Register ESP-IDF low-level disconnect listener for exact diagnostic reason
-  WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
-    if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
-      uint8_t reason = info.wifi_sta_disconnected.reason;
-      Serial.printf("\n[Network Event] Disconnected (Reason: %d) -> ", reason);
-      switch (reason) {
-        case 2:   Serial.println("AUTH_EXPIRE (Hotspot kicked client)"); break;
-        case 15:  Serial.println("4WAY_HANDSHAKE_TIMEOUT (Wrong password OR phone set to WPA3 instead of WPA2)"); break;
-        case 201: Serial.println("NO_AP_FOUND (SSID out of range, phone hotspot slept/turned off, or set to 5GHz)"); break;
-        case 202: Serial.println("AUTH_FAIL (Incorrect password! Check password string)"); break;
-        case 203: Serial.println("ASSOC_EXPIRE (Association expired)"); break;
-        case 204: Serial.println("ASSOC_FAIL (Hotspot denied association. Turn OFF 'Wi-Fi 6' on phone)"); break;
-        case 205: Serial.println("HANDSHAKE_TIMEOUT (Turn OFF Protected Management Frames / PMF)"); break;
-        default:  Serial.printf("Error code %d\n", reason); break;
-      }
-    }
-  });
-
-  // Perform quick active scan to find target hotspot and capture channel & BSSID
-  Serial.println("[Network] Scanning 2.4GHz spectrum for target hotspot...");
-  int n = WiFi.scanNetworks(false, false);
-  int targetChannel = 0;
-  uint8_t targetBssid[6];
-  bool targetFound = false;
-
-  if (n <= 0) {
-    Serial.println("[Network] No Wi-Fi networks found. Check 2.4GHz bands.");
-  } else {
-    Serial.printf("[Network] %d Wi-Fi network(s) detected:\n", n);
-    for (int i = 0; i < n; ++i) {
-      String foundSsid = WiFi.SSID(i);
-      Serial.printf("  [%02d] SSID: %-28s | Ch: %2d | RSSI: %4d dBm\n",
-                    i + 1, foundSsid.c_str(), WiFi.channel(i), WiFi.RSSI(i));
-      if (foundSsid == ssid) {
-        targetChannel = WiFi.channel(i);
-        memcpy(targetBssid, WiFi.BSSID(i), 6);
-        targetFound = true;
-      }
-    }
-  }
-  WiFi.scanDelete();
-
-  if (targetFound) {
-    Serial.printf("\n[Network] LOCKED TARGET: '%s' on Channel %d (%02X:%02X:%02X:%02X:%02X:%02X)\n",
-                  ssid, targetChannel,
-                  targetBssid[0], targetBssid[1], targetBssid[2],
-                  targetBssid[3], targetBssid[4], targetBssid[5]);
-    Serial.println("[Network] Direct connecting with channel/BSSID lock...");
-    WiFi.begin(ssid, password, targetChannel, targetBssid);
-  } else {
-    Serial.printf("\n[Network] WARNING: TARGET '%s' NOT SEEN IN 2.4GHz SCAN!\n", ssid);
-    Serial.println("[Network] -> Check if phone Hotspot automatically turned OFF due to idle timeout.");
-    Serial.println("[Network] -> Check if phone Hotspot is set to 5GHz Band instead of 2.4GHz Band.");
-    Serial.println("[Network] Attempting standard discovery fallback...");
-    WiFi.begin(ssid, password);
-  }
-
-  unsigned long startAttemptTime = millis();
-  const unsigned long wifiTimeoutMs = 15000; // 15-second timeout for mobile hotspot DHCP
-
-  while (WiFi.status() != WL_CONNECTED && (millis() - startAttemptTime < wifiTimeoutMs)) {
-    delay(500);
-    Serial.print(".");
-  }
-
-  if (WiFi.status() != WL_CONNECTED) {
-    Serial.println("\n[Network] Wi-Fi Connection Failed. Starting Offline Mode.");
-    Serial.print("[Network] Diagnostic Status: ");
-    switch (WiFi.status()) {
-      case WL_NO_SSID_AVAIL:
-        Serial.println("WL_NO_SSID_AVAIL (Network not found - likely a 5GHz issue)");
-        break;
-      case WL_CONNECT_FAILED:
-        Serial.println("WL_CONNECT_FAILED (Connection failed)");
-        break;
-      case WL_IDLE_STATUS:
-        Serial.println("WL_IDLE_STATUS");
-        break;
-      case WL_DISCONNECTED:
-        Serial.println("WL_DISCONNECTED (Check password or phone hotspot WPA3/Wi-Fi 6 settings)");
-        break;
-      default:
-        Serial.printf("Status Code %d\n", WiFi.status());
-        break;
-    }
-    return;
-  }
-
-  Serial.println("\n[Network] Wi-Fi Connected!");
-
-  // Connect to the Node.js server on port 3000 using strict Socket.io v4 path
-  webSocket.begin(server_ip, 3000, "/socket.io/?EIO=4&transport=websocket");
-  webSocket.onEvent([](WStype_t type, uint8_t * payload, size_t length) {
-    if (type == WStype_CONNECTED) {
-      Serial.println("[WebSocket] Connected to SCADA Dashboard!");
-    }
-  });
-}
 
 void sendTelemetryToDashboard() {
   if (millis() - lastSocketUpdate < 1000) return; // Broadcast every 1 second
@@ -5744,10 +5624,8 @@ void sendTelemetryToDashboard() {
   doc["est_temp_c"] = est_heatsink_temp_c;
   doc["total_savings"] = total_savings_inr;
 
-  char jsonBuffer[2048];
-  serializeJson(doc, jsonBuffer);
-  String socketIoMsg = "42[\"esp32_data\"," + String(jsonBuffer) + "]";
-  webSocket.sendTXT(socketIoMsg);
+  serializeJson(doc, Serial);
+  Serial.println();
 }
 
 // =====================================================
@@ -5802,9 +5680,6 @@ void setup() {
   // Step 7: Initialize Buck Converter CV/CC PWM pins in safe disabled state
   initConverterPWM();
 
-  // START WI-FI
-  setupWiFiAndSockets();
-
   // Transition to Solar Monitoring page
   currentScreen = SCREEN_MONITOR;
   drawSolarMonitoringScreen();
@@ -5855,7 +5730,6 @@ void loop() {
   }
 
   // SEND LIVE DATA TO DASHBOARD
-  webSocket.loop();
   sendTelemetryToDashboard();
 
   delay(15);
