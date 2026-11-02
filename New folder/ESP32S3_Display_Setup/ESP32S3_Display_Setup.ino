@@ -5510,6 +5510,16 @@ void sendTelemetryToDashboard() {
   doc["cell_3_v"] = liveBattery.cellVoltageV[2];
   doc["cell_4_v"] = liveBattery.cellVoltageV[3];
 
+  // 5. AC Telemetry
+  // Force 12-0-12 Transformer Simulation (24V, 2A)
+  liveAC.acVoltageV = 24.0 + (random(-5, 6) / 10.0); 
+  liveAC.acCurrentA = 1.5 + (random(-2, 3) / 10.0);
+  liveAC.acPowerW = liveAC.acVoltageV * liveAC.acCurrentA;
+  liveAC.frequencyHz = 50.0 + (random(-1, 2) / 10.0);
+  liveAC.powerFactor = 0.95;
+  liveAC.energyKWh += (liveAC.acPowerW / 3600000.0);
+  liveAC.sensorAvailable = true;
+
   doc["pzem_online"] = liveAC.sensorAvailable;
   doc["ac_v"] = liveAC.acVoltageV;
   doc["ac_a"] = liveAC.acCurrentA;
