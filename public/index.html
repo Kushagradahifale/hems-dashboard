@@ -2210,10 +2210,10 @@
 
           <div class="compact-type-block gold-theme">
             <span class="adj-label">SOLAR VOLTAGE</span>
-            <div class="adj-val-massive" id="svgSolarV">17.60 V</div>
+            <div class="adj-val-massive" id="svgSolarV">0.00 V</div>
             <div class="compact-sub-row">
-              <div><span class="sub-dim">I:</span> <span class="adj-sub" id="svgSolarA">0.48 A</span></div>
-              <div><span class="sub-dim">P:</span> <span class="adj-sub" id="svgSolarW" style="color: var(--gold); font-weight: 700;">8.45 W</span></div>
+              <div><span class="sub-dim">I:</span> <span class="adj-sub" id="svgSolarA">0.00 A</span></div>
+              <div><span class="sub-dim">P:</span> <span class="adj-sub" id="svgSolarW" style="color: var(--gold); font-weight: 700;">0.00 W</span></div>
             </div>
           </div>
         </div>
@@ -2233,34 +2233,34 @@
                 <div class="buck-slider-group">
                   <div class="buck-slider-label">
                     <span>CV DUTY (PWM 16)</span>
-                    <span id="topoCvDutyReadout" style="color: var(--cyan); font-weight: 700;">410 / 1023 (40.1%)</span>
+                    <span id="topoCvDutyReadout" style="color: var(--cyan); font-weight: 700;">0 / 1023 (0.0%)</span>
                   </div>
                   <div class="buck-slider-track">
-                    <div class="buck-fill-cv" id="topoCvDutyBar" style="width: 40.1%;"></div>
+                    <div class="buck-fill-cv" id="topoCvDutyBar" style="width: 0.0%;"></div>
                   </div>
                 </div>
 
                 <div class="buck-slider-group">
                   <div class="buck-slider-label">
                     <span>CC DUTY (PWM 17)</span>
-                    <span id="topoCcDutyReadout" style="color: var(--gold); font-weight: 700;">315 / 1023 (30.8%)</span>
+                    <span id="topoCcDutyReadout" style="color: var(--gold); font-weight: 700;">0 / 1023 (0.0%)</span>
                   </div>
                   <div class="buck-slider-track">
-                    <div class="buck-fill-cc" id="topoCcDutyBar" style="width: 30.8%;"></div>
+                    <div class="buck-fill-cc" id="topoCcDutyBar" style="width: 0.0%;"></div>
                   </div>
                 </div>
               </div>
 
               <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); margin-top: 6px;">
                 <span>SYNC 20kHz</span>
-                <span id="svgBuckEff" style="color: var(--cyan); font-weight: 700;">92.3% EFF</span>
+                <span id="svgBuckEff" style="color: var(--cyan); font-weight: 700;">0.0% EFF</span>
               </div>
             </div>
           </div>
 
           <div class="compact-type-block cyan-theme">
             <span class="adj-label">BUCK CONVERTER</span>
-            <div class="adj-val-massive" id="svgBuckDuties">CV:410 · CC:315</div>
+            <div class="adj-val-massive" id="svgBuckDuties">CV:0 · CC:0</div>
             <div class="compact-sub-row">
               <span class="adj-sub" style="color: var(--cyan); font-size: 0.8rem;">SYNCHRONOUS PWM</span>
             </div>
@@ -2295,13 +2295,13 @@
 
           <div class="compact-type-block cyan-theme">
             <span class="adj-label">MPPT BUS VOLTAGE</span>
-            <div class="adj-val-massive" id="svgMpptV">12.58 V</div>
+            <div class="adj-val-massive" id="svgMpptV">0.00 V</div>
             <div class="compact-sub-row">
-              <div><span class="sub-dim">I:</span> <span class="adj-sub" id="svgMpptA">0.62 A</span></div>
-              <div><span class="sub-dim">P:</span> <span class="adj-sub" id="svgMpptW" style="color: var(--cyan); font-weight: 700;">7.80 W</span></div>
+              <div><span class="sub-dim">I:</span> <span class="adj-sub" id="svgMpptA">0.00 A</span></div>
+              <div><span class="sub-dim">P:</span> <span class="adj-sub" id="svgMpptW" style="color: var(--cyan); font-weight: 700;">0.00 W</span></div>
             </div>
             <div class="thermal-badge" style="color: #ff5252; font-weight: 800; font-size: 1rem; background: rgba(255, 82, 82, 0.08); border: 1px solid rgba(255, 82, 82, 0.4); border-radius: 6px; padding: 4px 12px; margin-top: 10px; display: inline-block; text-shadow: 0 0 8px rgba(255, 82, 82, 0.5);">
-              <span>HEATSINK TEMP: </span><span id="ui-temp">32.5 °C</span>
+              <span>HEATSINK TEMP: </span><span id="ui-temp">--.- °C</span>
             </div>
           </div>
         </div>
@@ -2359,10 +2359,10 @@
 
           <div class="compact-type-block emerald-theme">
             <span class="adj-label">PACK VOLTAGE</span>
-            <div class="adj-val-massive" id="svgBattV">12.54 V</div>
+            <div class="adj-val-massive" id="svgBattV">0.00 V</div>
             <div class="compact-sub-row">
               <span class="sub-dim">SOC:</span>
-              <span class="adj-sub" id="svgBattSoc" style="color: var(--emerald); font-weight: 800;">88%</span>
+              <span class="adj-sub" id="svgBattSoc" style="color: var(--emerald); font-weight: 800;">0%</span>
             </div>
           </div>
         </div>
@@ -2410,11 +2410,11 @@
             <span style="font-family: var(--font-mono); font-size: 0.78rem;">INA219 0x40</span>
           </div>
           <div class="flat-card-number gold">
-            <span id="ovSolarW">8.45</span>
+            <span id="ovSolarW">0.00</span>
             <span class="flat-card-unit">W</span>
           </div>
           <div class="flat-card-footer">
-            <span id="ovSolarV">17.60</span> V · <span id="ovSolarA">0.48</span> A
+            <span id="ovSolarV">0.00</span> V · <span id="ovSolarA">0.00</span> A
           </div>
         </div>
 
@@ -2425,11 +2425,11 @@
             <span style="font-family: var(--font-mono); font-size: 0.78rem;">INA219 0x41</span>
           </div>
           <div class="flat-card-number cyan">
-            <span id="ovMpptW">7.80</span>
+            <span id="ovMpptW">0.00</span>
             <span class="flat-card-unit">W</span>
           </div>
           <div class="flat-card-footer">
-            <span id="ovMpptV">12.58</span> V · <span id="ovMpptEff">92.3</span>% Efficiency
+            <span id="ovMpptV">0.00</span> V · <span id="ovMpptEff">0.0</span>% Efficiency
           </div>
         </div>
 
@@ -2440,10 +2440,10 @@
             <span style="font-family: var(--font-mono); font-size: 0.78rem;">PZEM-004T</span>
           </div>
           <div class="flat-card-number cyan">
-            <span id="ui-ac-load"><span id="ovAcW">80.6</span> W</span>
+            <span id="ui-ac-load"><span id="ovAcW">0.0</span> W</span>
           </div>
           <div class="flat-card-footer">
-            <span id="ovAcV">230.4</span> V · <span id="ovAcA">0.35</span> A
+            <span id="ovAcV">0.0</span> V · <span id="ovAcA">0.0</span> A
           </div>
         </div>
 
@@ -2454,7 +2454,7 @@
             <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--emerald); background: var(--emerald-dim); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.3);">SAVINGS</span>
           </div>
           <div class="flat-card-number emerald" style="font-size: clamp(1.8rem, 2vw, 2.4rem); font-family: var(--font-mono); font-weight: 800; letter-spacing: -0.5px;">
-            <span id="ui-savings">₹ 0.0000</span>
+            <span id="ui-savings">₹ 0.00</span>
           </div>
           <div class="flat-card-footer" style="color: #6ee7b7; font-size: 0.82rem;">
             Solar vs Grid Tariff Delta Accumulator
@@ -2471,20 +2471,20 @@
           </div>
           <div class="flat-card-number gold" style="display: flex; align-items: baseline; justify-content: space-between; font-size: clamp(1.8rem, 2vw, 2.4rem);">
             <div style="display: inline-flex; align-items: baseline;">
-              <span id="valExtractionRatio" class="val-green">84.5</span>
+              <span id="valExtractionRatio" class="val-green">0.0</span>
               <span class="flat-card-unit">%</span>
             </div>
             <div style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-align: right; letter-spacing: 0;">
-              <span id="val-temp">28.2</span>°C · <span id="val-clouds">0</span>% <span style="font-size: 0.68rem; color: var(--text-dim);">cld</span>
+              <span id="val-temp">--.-</span>°C · <span id="val-clouds">0</span>% <span style="font-size: 0.68rem; color: var(--text-dim);">cld</span>
             </div>
           </div>
           <div class="progress-section" style="margin: 2px 0;">
             <div class="soc-track-flat" style="height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden;">
-              <div id="barExtractionRatio" class="progress-fill fill-green" style="width: 84.5%; height: 100%; transition: width 0.4s ease, background-color 0.3s ease;"></div>
+              <div id="barExtractionRatio" class="progress-fill fill-green" style="width: 0.0%; height: 100%; transition: width 0.4s ease, background-color 0.3s ease;"></div>
             </div>
           </div>
           <div class="flat-card-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.75rem;">
-            <span id="labelExtractionRatio" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">84.5% (8.45W / <span id="valAvailSunW">10.00</span>W)</span>
+            <span id="labelExtractionRatio" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">0.0% (0.00W / <span id="valAvailSunW">10.00</span>W)</span>
             <span id="badgeEnvStatus" style="color: var(--emerald); font-weight: 700; font-family: var(--font-mono); font-size: 0.70rem; white-space: nowrap;">OPTIMAL EXTRACTION (MPPT PEAK)</span>
           </div>
           <div id="val-weather-desc" style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Live: Clear sky • OpenWeatherMap API</div>
@@ -2494,14 +2494,14 @@
         <div class="flat-glass-card">
           <div class="flat-card-label">
             <span>Battery State of Charge</span>
-            <span style="font-family: var(--font-mono); font-size: 0.78rem;" id="ovPackV">12.54 V</span>
+            <span style="font-family: var(--font-mono); font-size: 0.78rem;" id="ovPackV">0.00 V</span>
           </div>
           <div class="flat-card-number emerald">
-            <span id="ovBattSoc">88</span>
+            <span id="ovBattSoc">0</span>
             <span class="flat-card-unit">%</span>
           </div>
           <div class="soc-track-flat">
-            <div class="soc-fill-flat" id="ovSocBar" style="width: 88%;"></div>
+            <div class="soc-fill-flat" id="ovSocBar" style="width: 0%;"></div>
           </div>
           <div class="flat-card-footer">
             3S Lithium-Ion Pack · Balanced
@@ -2530,15 +2530,15 @@
         <div class="stats-card-grid">
           <div class="stat-box">
             <span class="stat-box-label">Solar Voltage</span>
-            <div class="stat-box-value gold"><span id="solarV">17.60</span> <span class="stat-box-unit">V</span></div>
+            <div class="stat-box-value gold"><span id="solarV">0.00</span> <span class="stat-box-unit">V</span></div>
           </div>
           <div class="stat-box">
             <span class="stat-box-label">Solar Current</span>
-            <div class="stat-box-value gold"><span id="solarA">0.48</span> <span class="stat-box-unit">A</span></div>
+            <div class="stat-box-value gold"><span id="solarA">0.00</span> <span class="stat-box-unit">A</span></div>
           </div>
           <div class="stat-box">
             <span class="stat-box-label">Solar Power</span>
-            <div class="stat-box-value gold"><span id="solarW">8.45</span> <span class="stat-box-unit">W</span></div>
+            <div class="stat-box-value gold"><span id="solarW">0.00</span> <span class="stat-box-unit">W</span></div>
           </div>
         </div>
 
@@ -2574,15 +2574,15 @@
         <div class="stats-card-grid">
           <div class="stat-box">
             <span class="stat-box-label">Target Vout</span>
-            <div class="stat-box-value cyan" id="voutTarget">12.60 <span class="stat-box-unit">V</span></div>
+            <div class="stat-box-value cyan" id="voutTarget">0.00 <span class="stat-box-unit">V</span></div>
           </div>
           <div class="stat-box">
             <span class="stat-box-label">Max Current</span>
-            <div class="stat-box-value cyan" id="ioutMax">0.60 <span class="stat-box-unit">A</span></div>
+            <div class="stat-box-value cyan" id="ioutMax">0.00 <span class="stat-box-unit">A</span></div>
           </div>
           <div class="stat-box">
             <span class="stat-box-label">Efficiency</span>
-            <div class="stat-box-value cyan"><span id="buckEff">92.3</span> <span class="stat-box-unit">%</span></div>
+            <div class="stat-box-value cyan"><span id="buckEff">0.0</span> <span class="stat-box-unit">%</span></div>
           </div>
         </div>
 
@@ -2591,10 +2591,10 @@
           <div class="duty-slider-wrap">
             <div class="duty-slider-header">
               <span>Constant Voltage PWM (GPIO 16)</span>
-              <span id="cvDutyReadout" style="color: var(--cyan); font-weight: 600;">410 / 1023 (40.1%)</span>
+              <span id="cvDutyReadout" style="color: var(--cyan); font-weight: 600;">0 / 1023 (0.0%)</span>
             </div>
             <div class="duty-slider-track">
-              <div class="duty-slider-fill-cv" id="cvDutyBar" style="width: 40.1%;"></div>
+              <div class="duty-slider-fill-cv" id="cvDutyBar" style="width: 0.0%;"></div>
             </div>
           </div>
 
@@ -2602,10 +2602,10 @@
           <div class="duty-slider-wrap">
             <div class="duty-slider-header">
               <span>Constant Current PWM (GPIO 17)</span>
-              <span id="ccDutyReadout" style="color: var(--gold); font-weight: 600;">315 / 1023 (30.8%)</span>
+              <span id="ccDutyReadout" style="color: var(--gold); font-weight: 600;">0 / 1023 (0.0%)</span>
             </div>
             <div class="duty-slider-track">
-              <div class="duty-slider-fill-cc" id="ccDutyBar" style="width: 30.8%;"></div>
+              <div class="duty-slider-fill-cc" id="ccDutyBar" style="width: 0.0%;"></div>
             </div>
           </div>
         </div>
@@ -2626,19 +2626,19 @@
         </div>
         <div style="display: flex; gap: 10px;">
           <span class="section-tag" id="battConfigText">3S Li-ion</span>
-          <span class="section-tag" style="color: var(--cyan); border-color: rgba(0, 229, 255, 0.4); background: var(--cyan-dim);" id="cellDeltaText">&Delta; 0.02 V</span>
+          <span class="section-tag" style="color: var(--cyan); border-color: rgba(0, 229, 255, 0.4); background: var(--cyan-dim);" id="cellDeltaText">&Delta; 0.00 V</span>
         </div>
       </div>
 
       <div style="display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1rem;">
         <div style="background: rgba(14, 14, 16, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 20px; display: flex; align-items: baseline; gap: 12px;">
           <span style="font-size: 0.95rem; color: var(--text-muted); text-transform: uppercase;">Pack Voltage:</span>
-          <span style="font-size: 2.4rem; font-weight: 800; color: var(--emerald);" id="battPackV">12.54</span>
+          <span style="font-size: 2.4rem; font-weight: 800; color: var(--emerald);" id="battPackV">0.00</span>
           <span style="font-size: 1.1rem; color: var(--text-muted);">V</span>
         </div>
         <div style="background: rgba(14, 14, 16, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 20px; display: flex; align-items: baseline; gap: 12px;">
           <span style="font-size: 0.95rem; color: var(--text-muted); text-transform: uppercase;">Pack SoC:</span>
-          <span style="font-size: 2.4rem; font-weight: 800; color: var(--emerald);" id="battSocPct">88</span>
+          <span style="font-size: 2.4rem; font-weight: 800; color: var(--emerald);" id="battSocPct">0</span>
           <span style="font-size: 1.1rem; color: var(--text-muted);">%</span>
         </div>
       </div>
@@ -2651,15 +2651,15 @@
             <span class="cell-status-pill" id="cellStatus0">Balanced</span>
           </div>
           <div class="cell-voltage-display">
-            <span id="cellVal0">4.18</span>
+            <span id="cellVal0">0.00</span>
             <span class="stat-box-unit">V</span>
           </div>
           <div class="cell-level-bar-track">
-            <div class="cell-level-bar-fill" id="cellBar0" style="width: 98%;"></div>
+            <div class="cell-level-bar-fill" id="cellBar0" style="width: 0%;"></div>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">
             <span>3.0V - 4.2V</span>
-            <span id="cellPct0">98%</span>
+            <span id="cellPct0">0%</span>
           </div>
         </div>
 
@@ -2670,15 +2670,15 @@
             <span class="cell-status-pill" id="cellStatus1">Balanced</span>
           </div>
           <div class="cell-voltage-display">
-            <span id="cellVal1">4.17</span>
+            <span id="cellVal1">0.00</span>
             <span class="stat-box-unit">V</span>
           </div>
           <div class="cell-level-bar-track">
-            <div class="cell-level-bar-fill" id="cellBar1" style="width: 97%;"></div>
+            <div class="cell-level-bar-fill" id="cellBar1" style="width: 0%;"></div>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">
             <span>3.0V - 4.2V</span>
-            <span id="cellPct1">97%</span>
+            <span id="cellPct1">0%</span>
           </div>
         </div>
 
@@ -2689,15 +2689,15 @@
             <span class="cell-status-pill" id="cellStatus2">Balanced</span>
           </div>
           <div class="cell-voltage-display">
-            <span id="cellVal2">4.19</span>
+            <span id="cellVal2">0.00</span>
             <span class="stat-box-unit">V</span>
           </div>
           <div class="cell-level-bar-track">
-            <div class="cell-level-bar-fill" id="cellBar2" style="width: 99%;"></div>
+            <div class="cell-level-bar-fill" id="cellBar2" style="width: 0%;"></div>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">
             <span>3.0V - 4.2V</span>
-            <span id="cellPct2">99%</span>
+            <span id="cellPct2">0%</span>
           </div>
         </div>
 
@@ -2742,27 +2742,27 @@
         <div class="pzem-grid">
           <div class="stat-box">
             <span class="stat-box-label">AC Voltage</span>
-            <div class="stat-box-value cyan"><span id="acV">230.4</span> <span class="stat-box-unit">V</span></div>
+            <div class="stat-box-value cyan"><span id="acV">0.0</span> <span class="stat-box-unit">V</span></div>
           </div>
           <div class="stat-box">
             <span class="stat-box-label">AC Current</span>
-            <div class="stat-box-value cyan"><span id="acA">0.35</span> <span class="stat-box-unit">A</span></div>
+            <div class="stat-box-value cyan"><span id="acA">0.0</span> <span class="stat-box-unit">A</span></div>
           </div>
           <div class="stat-box">
             <span class="stat-box-label">Active Power</span>
-            <div class="stat-box-value cyan"><span id="acW">80.6</span> <span class="stat-box-unit">W</span></div>
+            <div class="stat-box-value cyan"><span id="acW">0.0</span> <span class="stat-box-unit">W</span></div>
           </div>
           <div class="stat-box">
             <span class="stat-box-label">Frequency</span>
-            <div class="stat-box-value cyan"><span id="acFreq">50.0</span> <span class="stat-box-unit">Hz</span></div>
+            <div class="stat-box-value cyan"><span id="acFreq">0.0</span> <span class="stat-box-unit">Hz</span></div>
           </div>
           <div class="stat-box">
             <span class="stat-box-label">Power Factor</span>
-            <div class="stat-box-value cyan"><span id="acPf">0.98</span> <span class="stat-box-unit">cos&phi;</span></div>
+            <div class="stat-box-value cyan"><span id="acPf">0.00</span> <span class="stat-box-unit">cos&phi;</span></div>
           </div>
           <div class="stat-box">
             <span class="stat-box-label">Energy</span>
-            <div class="stat-box-value cyan"><span id="acKwh">1.24</span> <span class="stat-box-unit">kWh</span></div>
+            <div class="stat-box-value cyan"><span id="acKwh">0.00</span> <span class="stat-box-unit">kWh</span></div>
           </div>
         </div>
       </section>
