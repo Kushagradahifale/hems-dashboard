@@ -37,25 +37,20 @@ port.on('error', (err) => {
 
 // Listen for incoming serial data from ESP32
 parser.on('data', (data) => {
-  if (data.startsWith('{')) {
+  const jsonStart = data.indexOf('{');
+  if (jsonStart !== -1) {
     try {
-      const payload = JSON.parse(data);
+      const payload = JSON.parse(data.substring(jsonStart));
       if (typeof latestWeather !== 'undefined') {
         payload.weather = latestWeather;
       }
-      if (payload.batt_v !== undefined && payload.batt_pack_v === undefined) {
-        payload.batt_pack_v = payload.batt_v;
-      }
-      if (payload.cell_1_v !== undefined && !payload.cell_v) {
-        payload.cell_v = [payload.cell_1_v, payload.cell_2_v, payload.cell_3_v, payload.cell_4_v || 0];
-      }
       latestTelemetry = payload;
       io.emit('browser_update', payload);
-    } catch (err) {
-      console.error('[SerialPort] Error parsing JSON:', err.message);
+    } catch (e) {
+      console.error("JSON Error:", e.message);
     }
   } else {
-    console.log(data);
+    console.log(data); // Print standard ESP32 logs
   }
 });
 

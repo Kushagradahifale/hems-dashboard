@@ -3067,400 +3067,477 @@
     const badgeWsText = document.getElementById('badgeWsText');
 
     socket.on('connect', () => {
-      badgeWs.className = 'status-badge badge-online';
+      badgeWs.setAttribute('class', 'status-badge badge-online');
       badgeWsText.innerText = 'Online';
     });
 
     socket.on('disconnect', () => {
-      badgeWs.className = 'status-badge';
+      badgeWs.setAttribute('class', 'status-badge');
       badgeWs.style.borderColor = 'rgba(239, 68, 68, 0.5)';
       badgeWs.style.color = 'var(--rose)';
       badgeWsText.innerText = 'Offline';
     });
 
     function processTelemetryUpdate(data) {
-      if (!data) return;
-      const d = data;
+      try {
+        if (!data) return;
+        const d = data ?? {};
 
-      // ---------------- Quick Badges ----------------
-      const inOk = Boolean(d.ina_in_ok);
-      const outOk = Boolean(d.ina_out_ok);
-      const badgeSensors = document.getElementById('badgeSensors');
-      badgeSensors.innerHTML = `<span>${inOk ? '0x40 OK' : '0x40 ERR'}</span> · <span>${outOk ? '0x41 OK' : '0x41 ERR'}</span>`;
-      badgeSensors.className = (inOk && outOk) ? 'status-badge badge-cyan' : 'status-badge';
-      if (!inOk || !outOk) badgeSensors.style.color = 'var(--rose)';
+        const setElemText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+        const setElemInner = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.innerText = text;
+        };
 
-      const badgeBattRelay = document.getElementById('badgeBattRelay');
-      if (d.batt_relay_connected) {
-        badgeBattRelay.innerText = 'Battery Relay: Connected';
-        badgeBattRelay.className = 'status-badge badge-cyan';
-      } else {
-        badgeBattRelay.innerText = 'Battery Relay: Isolated';
-        badgeBattRelay.className = 'status-badge';
-        badgeBattRelay.style.color = 'var(--rose)';
-      }
+        // Shared telemetry metrics
+        const inOk = Boolean(d?.ina_in_ok);
+        const outOk = Boolean(d?.ina_out_ok);
+        const mpptState = String(d?.mppt_state ?? 'TRACKING');
+        const cvD = Math.round(Number(d?.cv_duty ?? 0));
+        const ccD = Math.round(Number(d?.cc_duty ?? 0));
+        const soc = Math.max(0, Math.min(100, Math.round(Number(d?.batt_soc ?? 0))));
+        const packVoltage = Number(d?.batt_v ?? d?.batt_pack_v ?? 0);
+        const solar_w = Number(d?.solar_w ?? 0);
+        const isCharging = (solar_w > 0.5) && (mpptState !== 'FAULT');
 
-      const mpptState = String(d.mppt_state || 'TRACKING');
-      const badgeMppt = document.getElementById('badgeMpptState');
-      badgeMppt.innerText = `MPPT: ${mpptState}`;
-
-      // ---------------- Cascading Topology: Massive Adjacent Typography & Components ----------------
-      document.getElementById('svgSolarV').textContent = safeNum(d.solar_v).toFixed(2) + ' V';
-      document.getElementById('svgSolarA').textContent = safeNum(d.solar_a).toFixed(2) + ' A';
-      document.getElementById('svgSolarW').textContent = safeNum(d.solar_w).toFixed(2) + ' W';
-
-      const cvD = Math.round(safeNum(d.cv_duty));
-      const ccD = Math.round(safeNum(d.cc_duty));
-      document.getElementById('svgBuckDuties').textContent = `CV:${cvD} · CC:${ccD}`;
-      document.getElementById('svgBuckEff').textContent = safeNum(d.efficiency).toFixed(1) + '% EFF';
-      document.getElementById('svgMpptModeTag').textContent = mpptState;
-
-      document.getElementById('svgMpptV').textContent = safeNum(d.mppt_v).toFixed(2) + ' V';
-      document.getElementById('svgMpptA').textContent = safeNum(d.mppt_a).toFixed(2) + ' A';
-      document.getElementById('svgMpptW').textContent = safeNum(d.mppt_w).toFixed(2) + ' W';
-
-      const soc = Math.max(0, Math.min(100, Math.round(safeNum(d.batt_soc))));
-      const packVoltage = (d.batt_v !== undefined ? d.batt_v : d.batt_pack_v);
-      document.getElementById('svgBattV').textContent = safeNum(packVoltage).toFixed(2) + ' V';
-      document.getElementById('svgBattSoc').textContent = soc + '%';
-
-      // Switch Contactor Arm Physical Contact Animation
-      const svgContactBar = document.getElementById('svgContactBar');
-      const svgRelayStatusText = document.getElementById('svgRelayStatusText');
-      const topoStateTag = document.getElementById('topoStateTag');
-
-      // Thick Directional Energy Pulses
-      const flowSolarBuck = document.getElementById('flowSolarBuck');
-      const flowBuckMppt = document.getElementById('flowBuckMppt');
-      const flowMpptRelay = document.getElementById('flowMpptRelay');
-      const flowRelayBatt = document.getElementById('flowRelayBatt');
-
-      const isCharging = (d.solar_w > 0.5) && (mpptState !== 'FAULT');
-
-      if (d.batt_relay_connected) {
-        svgContactBar.setAttribute('y2', '25');
-        svgContactBar.setAttribute('stroke', '#00e5ff');
-        svgRelayStatusText.textContent = 'CLOSED';
-        svgRelayStatusText.style.color = 'var(--cyan)';
-        topoStateTag.textContent = isCharging ? 'SOLAR CHARGING ACTIVE' : 'BATTERY DISCHARGING';
-        topoStateTag.style.color = isCharging ? 'var(--gold)' : 'var(--cyan)';
-
-        // Directional Energy Pulses
-        if (isCharging) {
-          flowSolarBuck.className = 'pulse-gold-stream';
-          flowBuckMppt.className = 'pulse-cyan-stream';
-          flowMpptRelay.className = 'pulse-cyan-stream';
-          flowRelayBatt.className = 'pulse-green-stream';
-        } else {
-          flowSolarBuck.className = '';
-          flowBuckMppt.className = 'pulse-cyan-stream';
-          flowMpptRelay.className = 'pulse-cyan-stream';
-          flowRelayBatt.className = 'pulse-green-stream';
-        }
-      } else {
-        svgContactBar.setAttribute('y2', '12'); // Swung open
-        svgContactBar.setAttribute('stroke', '#ef4444');
-        svgRelayStatusText.textContent = 'OPEN';
-        svgRelayStatusText.style.color = 'var(--rose)';
-        topoStateTag.textContent = 'CONTACTOR ISOLATED';
-        topoStateTag.style.color = 'var(--rose)';
-
-        flowMpptRelay.className = '';
-        flowRelayBatt.className = '';
-      }
-
-      // ---------------- Executive Overview Sub-Panel (Directly Below Topology) ----------------
-      document.getElementById('ovSolarW').innerText = safeNum(d.solar_w).toFixed(2);
-      document.getElementById('ovSolarV').innerText = safeNum(d.solar_v).toFixed(2);
-      document.getElementById('ovSolarA').innerText = safeNum(d.solar_a).toFixed(2);
-
-      document.getElementById('ovMpptW').innerText = safeNum(d.mppt_w).toFixed(2);
-      document.getElementById('ovMpptV').innerText = safeNum(d.mppt_v).toFixed(2);
-      document.getElementById('ovMpptEff').innerText = safeNum(d.efficiency).toFixed(1);
-
-      const elOvAcW = document.getElementById('ovAcW');
-      if (elOvAcW) {
-        elOvAcW.innerText = safeNum(d.ac_w).toFixed(1);
-      }
-      document.getElementById('ovAcV').innerText = safeNum(d.ac_v).toFixed(1);
-      document.getElementById('ovAcA').innerText = safeNum(d.ac_a).toFixed(2);
-
-      document.getElementById('ovBattSoc').innerText = soc;
-      document.getElementById('ovSocBar').style.width = soc + '%';
-      document.getElementById('ovPackV').innerText = safeNum(packVoltage).toFixed(2) + ' V';
-
-      // Ensure IDs match the ones created in Task 1
-      if (data.ac_load_w !== undefined) {
-        document.getElementById('ui-ac-load').innerText = data.ac_load_w.toFixed(1) + ' W';
-      }
-      if (data.est_temp_c !== undefined) {
-        document.getElementById('ui-temp').innerText = data.est_temp_c.toFixed(1) + ' °C';
-      }
-      if (data.total_savings !== undefined) {
-        // Format as Indian Rupees (₹) with 4 decimal places for fast ticking effect
-        document.getElementById('ui-savings').innerText = '₹ ' + data.total_savings.toFixed(4);
-      }
-
-      // ---------------- Environmental Correlation & Mathematical Solar Model ----------------
-      const weather = (d && d.weather && typeof d.weather === 'object') ? d.weather : {};
-      const rawTemp = parseFloat(weather.temp !== undefined ? weather.temp : 28.2);
-      const ambientTemp = isNaN(rawTemp) ? 28.2 : Number(rawTemp.toFixed(1));
-
-      const rawClouds = parseInt(weather.clouds !== undefined ? weather.clouds : 0, 10);
-      const cloudCover = isNaN(rawClouds) ? 0 : Math.min(100, Math.max(0, rawClouds));
-
-      const weatherDesc = String(weather.description || 'Clear sky');
-      const weatherCity = String(weather.city || 'Gwalior');
-
-      // TASK 3: Mathematical Solar Model Efficiency Calculation (10W PV Panel)
-      // Available Sun = 10 * Math.max(0.18, 1.0 - (data.weather.clouds / 100 * 0.72))
-      const solar_w = Number(safeNum(d.solar_w, 0));
-      const availableSun = Number((10.0 * Math.max(0.18, 1.0 - (Number(cloudCover) / 100.0 * 0.72))).toFixed(2));
-
-      // Calculate Efficiency Ratio = (data.solar_w / Available Sun) * 100
-      let efficiencyRatio = availableSun > 0 ? (solar_w / availableSun) * 100.0 : 0;
-      if (efficiencyRatio > 100) efficiencyRatio = 100;
-      if (efficiencyRatio < 0 || isNaN(efficiencyRatio)) efficiencyRatio = 0;
-      const efficiencyRatioClean = Number(efficiencyRatio.toFixed(1));
-
-      // TASK 2: DOM Elements mapping with clear IDs
-      const valTemp = document.getElementById('val-temp') || document.getElementById('valAmbientTemp');
-      if (valTemp) valTemp.innerText = ambientTemp.toFixed(1);
-
-      const valClouds = document.getElementById('val-clouds') || document.getElementById('valCloudCover');
-      if (valClouds) valClouds.innerText = cloudCover;
-
-      const valWeatherDesc = document.getElementById('val-weather-desc') || document.getElementById('envDescText');
-      if (valWeatherDesc) valWeatherDesc.innerText = `Live: ${weatherDesc} • OpenWeatherMap API`;
-
-      // Large Efficiency percentage text
-      const valExtraction = document.getElementById('valExtractionRatio');
-      if (valExtraction) valExtraction.innerText = efficiencyRatioClean.toFixed(1);
-
-      // Available Sun capacity readout
-      const valAvailSunW = document.getElementById('valAvailSunW');
-      if (valAvailSunW) valAvailSunW.innerText = availableSun.toFixed(2);
-
-      // Progress bar width & color adjustment based on Efficiency Ratio
-      const barExtraction = document.getElementById('barExtractionRatio');
-      if (barExtraction) {
-        barExtraction.style.width = `${efficiencyRatioClean}%`;
-        if (efficiencyRatioClean >= 80) {
-          barExtraction.className = 'progress-fill fill-green';
-          if (valExtraction) valExtraction.className = 'val-green';
-          const badge = document.getElementById('badgeEnvStatus');
-          if (badge) {
-            badge.innerText = 'OPTIMAL EXTRACTION (MPPT PEAK)';
-            badge.style.color = 'var(--emerald)';
+        // ---------------- Diagnostic Badges ----------------
+        try {
+          const badgeSensors = document.getElementById('badgeSensors');
+          if (badgeSensors) {
+            badgeSensors.innerHTML = `<span>${inOk ? '0x40 OK' : '0x40 ERR'}</span> · <span>${outOk ? '0x41 OK' : '0x41 ERR'}</span>`;
+            badgeSensors.setAttribute('class', (inOk && outOk) ? 'status-badge badge-cyan' : 'status-badge');
+            if (!inOk || !outOk) badgeSensors.style.color = 'var(--rose)';
           }
-        } else if (efficiencyRatioClean >= 50) {
-          barExtraction.className = 'progress-fill fill-cyan';
-          if (valExtraction) valExtraction.className = 'val-cyan';
-          const badge = document.getElementById('badgeEnvStatus');
-          if (badge) {
-            badge.innerText = 'NORMAL HARVEST (PARTIAL)';
-            badge.style.color = 'var(--cyan)';
-          }
-        } else {
-          barExtraction.className = 'progress-fill fill-amber';
-          if (valExtraction) valExtraction.className = 'val-amber';
-          const badge = document.getElementById('badgeEnvStatus');
-          if (badge) {
-            badge.innerText = 'DIFFUSE / LOW INSOLATION';
-            badge.style.color = 'var(--gold)';
-          }
+        } catch (e) {
+          console.error('Diagnostic Badges UI Error:', e);
         }
-      }
 
-      // Live label text
-      const labelExtraction = document.getElementById('labelExtractionRatio');
-      if (labelExtraction) {
-        labelExtraction.innerText = `${efficiencyRatioClean.toFixed(1)}% (${solar_w.toFixed(2)}W / ${availableSun.toFixed(2)}W)`;
-      }
+        // ---------------- Solar Section ----------------
+        try {
+          setElemText('svgSolarV', Number(d?.solar_v ?? 0).toFixed(2) + ' V');
+          setElemText('svgSolarA', Number(d?.solar_a ?? 0).toFixed(2) + ' A');
+          setElemText('svgSolarW', Number(d?.solar_w ?? 0).toFixed(2) + ' W');
 
-      const envCityBadge = document.getElementById('envCityBadge');
-      if (envCityBadge) envCityBadge.innerText = `${weatherCity} (26.22°N, 78.18°E)`;
+          setElemInner('ovSolarW', Number(d?.solar_w ?? 0).toFixed(2));
+          setElemInner('ovSolarV', Number(d?.solar_v ?? 0).toFixed(2));
+          setElemInner('ovSolarA', Number(d?.solar_a ?? 0).toFixed(2));
 
-      // ---------------- Section 3: Generation & Control Details ----------------
-      document.getElementById('solarV').innerText = safeNum(d.solar_v).toFixed(2);
-      document.getElementById('solarA').innerText = safeNum(d.solar_a).toFixed(2);
-      document.getElementById('solarW').innerText = safeNum(d.solar_w).toFixed(2);
+          setElemInner('solarV', Number(d?.solar_v ?? 0).toFixed(2));
+          setElemInner('solarA', Number(d?.solar_a ?? 0).toFixed(2));
+          setElemInner('solarW', Number(d?.solar_w ?? 0).toFixed(2));
 
-      const solarSensorTag = document.getElementById('solarSensorTag');
-      solarSensorTag.innerText = inOk ? '0x40 OK' : '0x40 ERROR';
-      solarSensorTag.style.color = inOk ? 'var(--cyan)' : 'var(--rose)';
-
-      document.getElementById('voutTarget').innerHTML = safeNum(d.vout_target).toFixed(2) + ' <span class="stat-box-unit">V</span>';
-      document.getElementById('ioutMax').innerHTML = safeNum(d.iout_max).toFixed(2) + ' <span class="stat-box-unit">A</span>';
-      document.getElementById('buckEff').innerText = safeNum(d.efficiency).toFixed(1);
-
-      const cvStableTag = document.getElementById('cvStableTag');
-      cvStableTag.innerText = d.cv_stable ? 'REGULATED' : 'HUNTING';
-      cvStableTag.style.color = d.cv_stable ? 'var(--cyan)' : 'var(--gold)';
-
-      const cvPct = ((cvD / 1023) * 100).toFixed(1);
-      const ccPct = ((ccD / 1023) * 100).toFixed(1);
-
-      // Update both embedded Buck sliders and detailed section sliders
-      document.getElementById('cvDutyReadout').innerText = `${cvD} / 1023 (${cvPct}%)`;
-      document.getElementById('cvDutyBar').style.width = cvPct + '%';
-      document.getElementById('ccDutyReadout').innerText = `${ccD} / 1023 (${ccPct}%)`;
-      document.getElementById('ccDutyBar').style.width = ccPct + '%';
-
-      const topoCvReadout = document.getElementById('topoCvDutyReadout');
-      if (topoCvReadout) topoCvReadout.innerText = `${cvD} / 1023 (${cvPct}%)`;
-      const topoCvBar = document.getElementById('topoCvDutyBar');
-      if (topoCvBar) topoCvBar.style.width = cvPct + '%';
-      const topoCcReadout = document.getElementById('topoCcDutyReadout');
-      if (topoCcReadout) topoCcReadout.innerText = `${ccD} / 1023 (${ccPct}%)`;
-      const topoCcBar = document.getElementById('topoCcDutyBar');
-      if (topoCcBar) topoCcBar.style.width = ccPct + '%';
-
-      // ---------------- Section 4: Battery Health (ADC1 Cell Tap Monitor) ----------------
-      document.getElementById('battPackV').innerText = safeNum(packVoltage).toFixed(2);
-      document.getElementById('battSocPct').innerText = soc;
-
-      const cellsConfig = safeNum(d.batt_cells_config, 3);
-      document.getElementById('battConfigText').innerText = `${cellsConfig}S Li-ion`;
-
-      const cells = Array.isArray(d.cell_v)
-        ? d.cell_v
-        : (d.cell_1_v !== undefined ? [d.cell_1_v, d.cell_2_v, d.cell_3_v, d.cell_4_v] : []);
-      const cellsAvailable = Boolean(d.cells_available);
-
-      let activeVoltages = [];
-      for (let i = 0; i < 4; i++) {
-        const val = safeNum(cells[i], 0);
-        const card = document.getElementById(`cellCard${i}`);
-        const valEl = document.getElementById(`cellVal${i}`);
-        const barEl = document.getElementById(`cellBar${i}`);
-        const statusEl = document.getElementById(`cellStatus${i}`);
-        const pctEl = document.getElementById(`cellPct${i}`);
-
-        if (!cellsAvailable || val <= 0.05) {
-          card.className = 'cell-large-card dimmed';
-          valEl.innerText = 'N/A';
-          if (barEl) barEl.style.width = '0%';
-          if (statusEl) {
-            statusEl.innerText = 'N/A';
-            statusEl.style.background = 'rgba(255,255,255,0.06)';
-            statusEl.style.color = 'var(--text-muted)';
+          const solarSensorTag = document.getElementById('solarSensorTag');
+          if (solarSensorTag) {
+            solarSensorTag.innerText = inOk ? '0x40 OK' : '0x40 ERROR';
+            solarSensorTag.style.color = inOk ? 'var(--cyan)' : 'var(--rose)';
           }
-          if (pctEl) pctEl.innerText = '—';
-        } else {
-          activeVoltages.push(val);
-          card.className = 'cell-large-card active';
-          valEl.innerText = val.toFixed(2);
+        } catch (e) {
+          console.error('Solar UI Error:', e);
+        }
 
-          const cellPct = Math.max(0, Math.min(100, Math.round(((val - 3.0) / (4.2 - 3.0)) * 100)));
-          if (barEl) barEl.style.width = cellPct + '%';
-          if (pctEl) pctEl.innerText = cellPct + '%';
-          if (statusEl) {
-            statusEl.innerText = 'Balanced';
-            statusEl.style.background = 'var(--cyan-dim)';
-            statusEl.style.color = 'var(--cyan)';
+        // ---------------- MPPT & Buck Section ----------------
+        try {
+          const badgeMppt = document.getElementById('badgeMpptState');
+          if (badgeMppt) {
+            badgeMppt.innerText = `MPPT: ${mpptState}`;
           }
+
+          setElemText('svgBuckDuties', `CV:${cvD} · CC:${ccD}`);
+          setElemText('svgBuckEff', Number(d?.efficiency ?? 0).toFixed(1) + '% EFF');
+          setElemText('svgMpptModeTag', mpptState);
+
+          setElemText('svgMpptV', Number(d?.mppt_v ?? 0).toFixed(2) + ' V');
+          setElemText('svgMpptA', Number(d?.mppt_a ?? 0).toFixed(2) + ' A');
+          setElemText('svgMpptW', Number(d?.mppt_w ?? 0).toFixed(2) + ' W');
+
+          setElemInner('ovMpptW', Number(d?.mppt_w ?? 0).toFixed(2));
+          setElemInner('ovMpptV', Number(d?.mppt_v ?? 0).toFixed(2));
+          setElemInner('ovMpptEff', Number(d?.efficiency ?? 0).toFixed(1));
+
+          const voutTarget = document.getElementById('voutTarget');
+          if (voutTarget) voutTarget.innerHTML = Number(d?.vout_target ?? 0).toFixed(2) + ' <span class="stat-box-unit">V</span>';
+
+          const ioutMax = document.getElementById('ioutMax');
+          if (ioutMax) ioutMax.innerHTML = Number(d?.iout_max ?? 0).toFixed(2) + ' <span class="stat-box-unit">A</span>';
+
+          setElemInner('buckEff', Number(d?.efficiency ?? 0).toFixed(1));
+
+          const cvStableTag = document.getElementById('cvStableTag');
+          if (cvStableTag) {
+            const isCvStable = Boolean(d?.cv_stable);
+            cvStableTag.innerText = isCvStable ? 'REGULATED' : 'HUNTING';
+            cvStableTag.style.color = isCvStable ? 'var(--cyan)' : 'var(--gold)';
+          }
+
+          const cvPct = ((cvD / 1023) * 100).toFixed(1);
+          const ccPct = ((ccD / 1023) * 100).toFixed(1);
+
+          setElemInner('cvDutyReadout', `${cvD} / 1023 (${cvPct}%)`);
+          const cvDutyBar = document.getElementById('cvDutyBar');
+          if (cvDutyBar) cvDutyBar.style.width = cvPct + '%';
+
+          setElemInner('ccDutyReadout', `${ccD} / 1023 (${ccPct}%)`);
+          const ccDutyBar = document.getElementById('ccDutyBar');
+          if (ccDutyBar) ccDutyBar.style.width = ccPct + '%';
+
+          setElemInner('topoCvDutyReadout', `${cvD} / 1023 (${cvPct}%)`);
+          const topoCvBar = document.getElementById('topoCvDutyBar');
+          if (topoCvBar) topoCvBar.style.width = cvPct + '%';
+
+          setElemInner('topoCcDutyReadout', `${ccD} / 1023 (${ccPct}%)`);
+          const topoCcBar = document.getElementById('topoCcDutyBar');
+          if (topoCcBar) topoCcBar.style.width = ccPct + '%';
+        } catch (e) {
+          console.error('MPPT UI Error:', e);
         }
-      }
 
-      // Compute Delta
-      if (activeVoltages.length > 1) {
-        const maxV = Math.max(...activeVoltages);
-        const minV = Math.min(...activeVoltages);
-        const delta = (maxV - minV).toFixed(2);
-        document.getElementById('cellDeltaText').innerText = `Δ ${delta} V`;
-      }
+        // ---------------- Battery Subsystem Section ----------------
+        try {
+          const badgeBattRelay = document.getElementById('badgeBattRelay');
+          if (badgeBattRelay) {
+            if (Boolean(d?.batt_relay_connected)) {
+              badgeBattRelay.innerText = 'Battery Relay: Connected';
+              badgeBattRelay.setAttribute('class', 'status-badge badge-cyan');
+            } else {
+              badgeBattRelay.innerText = 'Battery Relay: Isolated';
+              badgeBattRelay.setAttribute('class', 'status-badge');
+              badgeBattRelay.style.color = 'var(--rose)';
+            }
+          }
 
-      // ---------------- Section 5: AC Telemetry & Priority Loads ----------------
-      document.getElementById('acV').innerText = safeNum(d.ac_v).toFixed(1);
-      document.getElementById('acA').innerText = safeNum(d.ac_a).toFixed(2);
-      document.getElementById('acW').innerText = safeNum(d.ac_w).toFixed(1);
-      document.getElementById('acFreq').innerText = safeNum(d.ac_freq).toFixed(1);
-      document.getElementById('acPf').innerText = safeNum(d.ac_pf).toFixed(2);
-      document.getElementById('acKwh').innerText = safeNum(d.ac_kwh).toFixed(2);
+          setElemText('svgBattV', packVoltage.toFixed(2) + ' V');
+          setElemText('svgBattSoc', soc + '%');
 
-      const pzemStatusTag = document.getElementById('pzemStatusTag');
-      if (d.pzem_online) {
-        pzemStatusTag.innerText = 'UART1 ONLINE';
-        pzemStatusTag.style.color = 'var(--cyan)';
-      } else {
-        pzemStatusTag.innerText = 'UART1 OFFLINE';
-        pzemStatusTag.style.color = 'var(--rose)';
-      }
+          setElemInner('ovBattSoc', String(soc));
+          const ovSocBar = document.getElementById('ovSocBar');
+          if (ovSocBar) ovSocBar.style.width = soc + '%';
+          setElemInner('ovPackV', packVoltage.toFixed(2) + ' V');
 
-      function updateRelayRow(rowId, descId, isActive, activeText, inactiveText) {
-        const row = document.getElementById(rowId);
-        const desc = document.getElementById(descId);
-        if (isActive) {
-          row.classList.add('energized');
-          desc.innerText = activeText;
-        } else {
-          row.classList.remove('energized');
-          desc.innerText = inactiveText;
+          setElemInner('battPackV', packVoltage.toFixed(2));
+          setElemInner('battSocPct', String(soc));
+
+          const cellsConfig = parseInt(d?.batt_cells_config ?? 3, 10);
+          setElemInner('battConfigText', `${cellsConfig}S Li-ion`);
+
+          const cells = Array.isArray(d?.cell_v)
+            ? d.cell_v
+            : [d?.cell_1_v ?? 0, d?.cell_2_v ?? 0, d?.cell_3_v ?? 0, d?.cell_4_v ?? 0];
+          const cellsAvailable = Boolean(d?.cells_available ?? true);
+
+          let activeVoltages = [];
+          for (let i = 0; i < 4; i++) {
+            const val = Number(cells?.[i] ?? 0);
+            const card = document.getElementById(`cellCard${i}`);
+            const valEl = document.getElementById(`cellVal${i}`);
+            const barEl = document.getElementById(`cellBar${i}`);
+            const statusEl = document.getElementById(`cellStatus${i}`);
+            const pctEl = document.getElementById(`cellPct${i}`);
+
+            if (!cellsAvailable || val <= 0.05) {
+              if (card) card.setAttribute('class', 'cell-large-card dimmed');
+              if (valEl) valEl.innerText = 'N/A';
+              if (barEl) barEl.style.width = '0%';
+              if (statusEl) {
+                statusEl.innerText = 'N/A';
+                statusEl.style.background = 'rgba(255,255,255,0.06)';
+                statusEl.style.color = 'var(--text-muted)';
+              }
+              if (pctEl) pctEl.innerText = '—';
+            } else {
+              activeVoltages.push(val);
+              if (card) card.setAttribute('class', 'cell-large-card active');
+              if (valEl) valEl.innerText = val.toFixed(2);
+
+              const cellPct = Math.max(0, Math.min(100, Math.round(((val - 3.0) / (4.2 - 3.0)) * 100)));
+              if (barEl) barEl.style.width = cellPct + '%';
+              if (pctEl) pctEl.innerText = cellPct + '%';
+              if (statusEl) {
+                statusEl.innerText = 'Balanced';
+                statusEl.style.background = 'var(--cyan-dim)';
+                statusEl.style.color = 'var(--cyan)';
+              }
+            }
+          }
+
+          if (activeVoltages.length > 1) {
+            const maxV = Math.max(...activeVoltages);
+            const minV = Math.min(...activeVoltages);
+            const delta = (maxV - minV).toFixed(2);
+            setElemInner('cellDeltaText', `Δ ${delta} V`);
+          }
+        } catch (e) {
+          console.error('Battery UI Error:', e);
         }
-      }
 
-      updateRelayRow('rowRelay1', 'descRelay1', d.relay_1_low, 'LOW PRIORITY · ACTIVE', 'LOW PRIORITY · SHED DUE TO CURRENT LIMIT');
-      updateRelayRow('rowRelay2', 'descRelay2', d.relay_2_med, 'MEDIUM PRIORITY · ACTIVE', 'MEDIUM PRIORITY · DISENGAGED');
-      updateRelayRow('rowRelay3', 'descRelay3', d.relay_3_high, 'HIGH PRIORITY · ALWAYS MAINTAINED', 'HIGH PRIORITY · DISENGAGED');
+        // ---------------- AC Grid Section ----------------
+        try {
+          setElemInner('ovAcW', Number(d?.ac_w ?? 0).toFixed(1));
+          setElemInner('ovAcV', Number(d?.ac_v ?? 0).toFixed(1));
+          setElemInner('ovAcA', Number(d?.ac_a ?? 0).toFixed(2));
+          setElemInner('ui-ac-load', Number(d?.ac_load_w ?? d?.ac_w ?? 0).toFixed(1) + ' W');
 
-      // ---------------- Section 6: Analytics & Protection ----------------
-      const chartData = voltageChart.data;
-      chartData.labels.push('');
-      chartData.datasets[0].data.push(safeNum(d.solar_v));
-      chartData.datasets[1].data.push(safeNum(d.mppt_v));
+          setElemInner('acV', Number(d?.ac_v ?? 0).toFixed(1));
+          setElemInner('acA', Number(d?.ac_a ?? 0).toFixed(2));
+          setElemInner('acW', Number(d?.ac_w ?? 0).toFixed(1));
+          setElemInner('acFreq', Number(d?.ac_freq ?? 0).toFixed(1));
+          setElemInner('acPf', Number(d?.ac_pf ?? 0).toFixed(2));
+          setElemInner('acKwh', Number(d?.ac_kwh ?? 0).toFixed(2));
 
-      if (chartData.labels.length > MAX_POINTS) {
-        chartData.labels.shift();
-        chartData.datasets[0].data.shift();
-        chartData.datasets[1].data.shift();
-      }
-      voltageChart.update('none');
+          const pzemStatusTag = document.getElementById('pzemStatusTag');
+          if (pzemStatusTag) {
+            const isPzemOnline = Boolean(d?.pzem_online);
+            pzemStatusTag.innerText = isPzemOnline ? 'UART1 ONLINE' : 'UART1 OFFLINE';
+            pzemStatusTag.style.color = isPzemOnline ? 'var(--cyan)' : 'var(--rose)';
+          }
 
-      // Protection Supervisor Fault Reason
-      const faultReason = String(d.fault_reason || 'NONE');
-      const faultBanner = document.getElementById('faultBanner');
-      const faultReasonText = document.getElementById('faultReasonText');
-      const faultBannerDot = document.getElementById('faultBannerDot');
+          function updateRelayRow(rowId, descId, isActive, activeText, inactiveText) {
+            const row = document.getElementById(rowId);
+            const desc = document.getElementById(descId);
+            if (isActive) {
+              if (row) row.classList.add('energized');
+              if (desc) desc.innerText = activeText;
+            } else {
+              if (row) row.classList.remove('energized');
+              if (desc) desc.innerText = inactiveText;
+            }
+          }
 
-      if (faultReason !== 'NONE') {
-        faultBanner.className = 'fault-alert-banner tripped';
-        faultReasonText.innerText = `ALERT: ${faultReason}`;
-        faultBannerDot.style.background = 'var(--rose)';
-      } else {
-        faultBanner.className = 'fault-alert-banner';
-        faultReasonText.innerText = 'NONE (ALL CLEAR)';
-        faultBannerDot.style.background = 'var(--emerald)';
-      }
-
-      // TASK 4: Real-time Value Pulse Transition on Telemetry Ingestion
-      const pulseIds = [
-        'svgSolarV', 'svgSolarA', 'svgSolarW',
-        'svgBuckDuties', 'svgBuckEff',
-        'svgMpptV', 'svgMpptA', 'svgMpptW',
-        'svgBattV', 'svgBattSoc',
-        'ovSolarW', 'ovSolarV', 'ovSolarA',
-        'ovMpptW', 'ovMpptV', 'ovMpptEff',
-        'ovAcV', 'ovAcA',
-        'ui-ac-load', 'ui-savings', 'valExtractionRatio', 'val-temp', 'val-clouds', 'valAmbientTemp', 'valCloudCover', 'ovBattSoc', 'ovPackV',
-        'solarV', 'solarA', 'solarW',
-        'acV', 'acA', 'acW',
-        'battPackV', 'battSocPct',
-        'ui-temp'
-      ];
-      for (let i = 0; i < pulseIds.length; i++) {
-        const el = document.getElementById(pulseIds[i]);
-        if (el) {
-          el.classList.remove('value-pulse');
-          void el.offsetWidth;
-          el.classList.add('value-pulse');
+          updateRelayRow('rowRelay1', 'descRelay1', Boolean(d?.relay_1_low), 'LOW PRIORITY · ACTIVE', 'LOW PRIORITY · SHED DUE TO CURRENT LIMIT');
+          updateRelayRow('rowRelay2', 'descRelay2', Boolean(d?.relay_2_med), 'MEDIUM PRIORITY · ACTIVE', 'MEDIUM PRIORITY · DISENGAGED');
+          updateRelayRow('rowRelay3', 'descRelay3', Boolean(d?.relay_3_high), 'HIGH PRIORITY · ALWAYS MAINTAINED', 'HIGH PRIORITY · DISENGAGED');
+        } catch (e) {
+          console.error('AC Grid UI Error:', e);
         }
+
+        // ---------------- Topology & SVG Power Flow Lines ----------------
+        try {
+          const svgContactBar = document.getElementById('svgContactBar');
+          const svgRelayStatusText = document.getElementById('svgRelayStatusText');
+          const topoStateTag = document.getElementById('topoStateTag');
+
+          const flowSolarBuck = document.getElementById('flowSolarBuck');
+          const flowBuckMppt = document.getElementById('flowBuckMppt');
+          const flowMpptRelay = document.getElementById('flowMpptRelay');
+          const flowRelayBatt = document.getElementById('flowRelayBatt');
+
+          if (Boolean(d?.batt_relay_connected)) {
+            if (svgContactBar) {
+              svgContactBar.setAttribute('y2', '25');
+              svgContactBar.setAttribute('stroke', '#00e5ff');
+            }
+            if (svgRelayStatusText) {
+              svgRelayStatusText.textContent = 'CLOSED';
+              svgRelayStatusText.style.color = 'var(--cyan)';
+            }
+            if (topoStateTag) {
+              topoStateTag.textContent = isCharging ? 'SOLAR CHARGING ACTIVE' : 'BATTERY DISCHARGING';
+              topoStateTag.style.color = isCharging ? 'var(--gold)' : 'var(--cyan)';
+            }
+
+            if (flowSolarBuck) flowSolarBuck.setAttribute('class', isCharging ? 'pulse-gold-stream' : '');
+            if (flowBuckMppt) flowBuckMppt.setAttribute('class', 'pulse-cyan-stream');
+            if (flowMpptRelay) flowMpptRelay.setAttribute('class', 'pulse-cyan-stream');
+            if (flowRelayBatt) flowRelayBatt.setAttribute('class', 'pulse-green-stream');
+          } else {
+            if (svgContactBar) {
+              svgContactBar.setAttribute('y2', '12'); // Swung open
+              svgContactBar.setAttribute('stroke', '#ef4444');
+            }
+            if (svgRelayStatusText) {
+              svgRelayStatusText.textContent = 'OPEN';
+              svgRelayStatusText.style.color = 'var(--rose)';
+            }
+            if (topoStateTag) {
+              topoStateTag.textContent = 'CONTACTOR ISOLATED';
+              topoStateTag.style.color = 'var(--rose)';
+            }
+
+            if (flowSolarBuck) flowSolarBuck.setAttribute('class', '');
+            if (flowMpptRelay) flowMpptRelay.setAttribute('class', '');
+            if (flowRelayBatt) flowRelayBatt.setAttribute('class', '');
+          }
+        } catch (e) {
+          console.error('Topology UI Error:', e);
+        }
+
+        // ---------------- Environmental Correlation & Mathematical Solar Model ----------------
+        try {
+          const weather = (d?.weather && typeof d.weather === 'object') ? d.weather : {};
+          const rawTemp = parseFloat(weather?.temp ?? 28.2);
+          const ambientTemp = isNaN(rawTemp) ? 28.2 : Number(rawTemp.toFixed(1));
+
+          const rawClouds = parseInt(weather?.clouds ?? 0, 10);
+          const cloudCover = isNaN(rawClouds) ? 0 : Math.min(100, Math.max(0, rawClouds));
+
+          const weatherDesc = String(weather?.description ?? 'Clear sky');
+          const weatherCity = String(weather?.city ?? 'Gwalior');
+
+          const availableSun = Number((10.0 * Math.max(0.18, 1.0 - (Number(cloudCover) / 100.0 * 0.72))).toFixed(2));
+
+          let efficiencyRatio = availableSun > 0 ? (solar_w / availableSun) * 100.0 : 0;
+          if (efficiencyRatio > 100) efficiencyRatio = 100;
+          if (efficiencyRatio < 0 || isNaN(efficiencyRatio)) efficiencyRatio = 0;
+          const efficiencyRatioClean = Number(efficiencyRatio.toFixed(1));
+
+          const valTemp = document.getElementById('val-temp') || document.getElementById('valAmbientTemp');
+          if (valTemp) valTemp.innerText = ambientTemp.toFixed(1);
+
+          const valClouds = document.getElementById('val-clouds') || document.getElementById('valCloudCover');
+          if (valClouds) valClouds.innerText = String(cloudCover);
+
+          const valWeatherDesc = document.getElementById('val-weather-desc') || document.getElementById('envDescText');
+          if (valWeatherDesc) valWeatherDesc.innerText = `Live: ${weatherDesc} • OpenWeatherMap API`;
+
+          const valExtraction = document.getElementById('valExtractionRatio');
+          if (valExtraction) valExtraction.innerText = efficiencyRatioClean.toFixed(1);
+
+          const valAvailSunW = document.getElementById('valAvailSunW');
+          if (valAvailSunW) valAvailSunW.innerText = availableSun.toFixed(2);
+
+          const barExtraction = document.getElementById('barExtractionRatio');
+          if (barExtraction) {
+            barExtraction.style.width = `${efficiencyRatioClean}%`;
+            if (efficiencyRatioClean >= 80) {
+              barExtraction.setAttribute('class', 'progress-fill fill-green');
+              if (valExtraction) valExtraction.setAttribute('class', 'val-green');
+              const badge = document.getElementById('badgeEnvStatus');
+              if (badge) {
+                badge.innerText = 'OPTIMAL EXTRACTION (MPPT PEAK)';
+                badge.style.color = 'var(--emerald)';
+              }
+            } else if (efficiencyRatioClean >= 50) {
+              barExtraction.setAttribute('class', 'progress-fill fill-cyan');
+              if (valExtraction) valExtraction.setAttribute('class', 'val-cyan');
+              const badge = document.getElementById('badgeEnvStatus');
+              if (badge) {
+                badge.innerText = 'NORMAL HARVEST (PARTIAL)';
+                badge.style.color = 'var(--cyan)';
+              }
+            } else {
+              barExtraction.setAttribute('class', 'progress-fill fill-amber');
+              if (valExtraction) valExtraction.setAttribute('class', 'val-amber');
+              const badge = document.getElementById('badgeEnvStatus');
+              if (badge) {
+                badge.innerText = 'DIFFUSE / LOW INSOLATION';
+                badge.style.color = 'var(--gold)';
+              }
+            }
+          }
+
+          const labelExtraction = document.getElementById('labelExtractionRatio');
+          if (labelExtraction) {
+            labelExtraction.innerText = `${efficiencyRatioClean.toFixed(1)}% (${solar_w.toFixed(2)}W / ${availableSun.toFixed(2)}W)`;
+          }
+
+          const envCityBadge = document.getElementById('envCityBadge');
+          if (envCityBadge) envCityBadge.innerText = `${weatherCity} (26.22°N, 78.18°E)`;
+
+          setElemInner('ui-temp', Number(d?.est_temp_c ?? 25.0).toFixed(1) + ' °C');
+          setElemInner('ui-savings', '₹ ' + Number(d?.total_savings ?? 0).toFixed(4));
+        } catch (e) {
+          console.error('Environmental UI Error:', e);
+        }
+
+        // ---------------- Analytics & Protection Supervisor ----------------
+        try {
+          const chartData = voltageChart?.data;
+          if (chartData && Array.isArray(chartData.labels)) {
+            chartData.labels.push('');
+            if (Array.isArray(chartData.datasets)) {
+              if (chartData.datasets[0]?.data) chartData.datasets[0].data.push(Number(d?.solar_v ?? 0));
+              if (chartData.datasets[1]?.data) chartData.datasets[1].data.push(Number(d?.mppt_v ?? 0));
+            }
+
+            if (chartData.labels.length > MAX_POINTS) {
+              chartData.labels.shift();
+              if (chartData.datasets?.[0]?.data) chartData.datasets[0].data.shift();
+              if (chartData.datasets?.[1]?.data) chartData.datasets[1].data.shift();
+            }
+            voltageChart?.update?.('none');
+          }
+
+          const faultReason = String(d?.fault_reason ?? 'NONE');
+          const faultBanner = document.getElementById('faultBanner');
+          const faultReasonText = document.getElementById('faultReasonText');
+          const faultBannerDot = document.getElementById('faultBannerDot');
+
+          if (faultBanner && faultReasonText && faultBannerDot) {
+            if (faultReason !== 'NONE') {
+              faultBanner.setAttribute('class', 'fault-alert-banner tripped');
+              faultReasonText.innerText = `ALERT: ${faultReason}`;
+              faultBannerDot.style.background = 'var(--rose)';
+            } else {
+              faultBanner.setAttribute('class', 'fault-alert-banner');
+              faultReasonText.innerText = 'NONE (ALL CLEAR)';
+              faultBannerDot.style.background = 'var(--emerald)';
+            }
+          }
+        } catch (e) {
+          console.error('Analytics UI Error:', e);
+        }
+
+        // ---------------- Real-time Value Pulse Transitions ----------------
+        try {
+          const pulseIds = [
+            'svgSolarV', 'svgSolarA', 'svgSolarW',
+            'svgBuckDuties', 'svgBuckEff',
+            'svgMpptV', 'svgMpptA', 'svgMpptW',
+            'svgBattV', 'svgBattSoc',
+            'ovSolarW', 'ovSolarV', 'ovSolarA',
+            'ovMpptW', 'ovMpptV', 'ovMpptEff',
+            'ovAcV', 'ovAcA',
+            'ui-ac-load', 'ui-savings', 'valExtractionRatio', 'val-temp', 'val-clouds', 'valAmbientTemp', 'valCloudCover', 'ovBattSoc', 'ovPackV',
+            'solarV', 'solarA', 'solarW',
+            'acV', 'acA', 'acW',
+            'battPackV', 'battSocPct',
+            'ui-temp'
+          ];
+          for (let i = 0; i < pulseIds.length; i++) {
+            const el = document.getElementById(pulseIds[i]);
+            if (el) {
+              el.classList.remove('value-pulse');
+              void el.offsetWidth;
+              el.classList.add('value-pulse');
+            }
+          }
+        } catch (e) {
+          // Non-critical visual pulse
+        }
+      } catch (err) {
+        console.error("UI Update Error:", err);
       }
     }
 
-    socket.on('browser_update', processTelemetryUpdate);
-    socket.on('telemetry', processTelemetryUpdate);
-    socket.on('esp32_data', processTelemetryUpdate);
+    socket.on('browser_update', (data) => {
+      try {
+        const d = data;
+        console.log("Live ESP32 Payload:", d);
+        processTelemetryUpdate(d);
+      } catch (err) {
+        console.error("UI Update Error:", err);
+      }
+    });
+    socket.on('telemetry', (data) => {
+      try {
+        const d = data;
+        console.log("Live ESP32 Payload:", d);
+        processTelemetryUpdate(d);
+      } catch (err) {
+        console.error("UI Update Error:", err);
+      }
+    });
+    socket.on('esp32_data', (data) => {
+      try {
+        const d = data;
+        console.log("Live ESP32 Payload:", d);
+        processTelemetryUpdate(d);
+      } catch (err) {
+        console.error("UI Update Error:", err);
+      }
+    });
 
     /* ======================================================================
        TASK 2: SAFE LIGHT / DARK THEME TOGGLE CONTROLLER
