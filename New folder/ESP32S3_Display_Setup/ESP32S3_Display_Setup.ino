@@ -14,7 +14,7 @@
 // --- TYPE YOUR WI-FI DETAILS HERE ---
 const char* ssid = "Kushagra";
 const char* password = "123456789";
-const char* server_ip = "10.142.36.229"; // SCADA Dashboard Node.js server IPv4
+const char* server_ip = "229.36.142.10"; // SCADA Dashboard Node.js server IPv4
 // ------------------------------------
 
 WebSocketsClient webSocket;
